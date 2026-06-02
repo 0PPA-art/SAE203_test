@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des Absences{% endblock %}
+
+{% block content %}
+<h2>Liste des Absences</h2>
+
+<a href="{% url 'creer_absence' %}" class="btn btn-success mb-3">+ Nouvelle Absence</a>
+
+<table class="table table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Étudiant</th>
+            <th>Cours</th>
+            <th>Date</th>
+            <th>Justifié</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for absence in absences %}
+        <tr>
+            <td>{{ absence.etudiant }}</td>
+            <td>{{ absence.cours }}</td>
+            <td>{{ absence.cours.date }}</td>
+            <td>
+                {% if absence.justifie %}
+                    <span class="badge bg-success">Oui</span>
+                {% else %}
+                    <span class="badge bg-danger">Non</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'modifier_absence' absence.pk %}" class="btn btn-warning btn-sm">Modifier</a>
+                <a href="{% url 'supprimer_absence' absence.pk %}" class="btn btn-danger btn-sm">Supprimer</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center">Aucune absence pour le moment.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

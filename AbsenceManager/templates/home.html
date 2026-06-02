@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="display-4">Gestion des Absences</h1>
+    <p class="lead">SAÉ 2.03 - IUT Colmar Réseaux & Télécoms</p>
+    <a href="{% url 'liste_absences' %}" class="btn btn-primary btn-lg mt-3">
+        Accéder aux Absences
+    </a>
+</div>
+{% endblock %}
