@@ -1,33 +1,66 @@
-{% extends 'base.html' %}
-{% block titre %}Cours{% endblock %}
+{% extends "base.html" %}
+{% block title %}Cours · GestAbsences{% endblock %}
+{% block nav_cours %}active{% endblock %}
+{% block breadcrumb %}Cours{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'cours_create' %}" class="btn btn-primary btn-sm">
+  <i class="bi bi-plus-lg"></i> Nouveau cours
+</a>
+{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h4>Cours</h4>
-  <a href="{% url 'cours_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouveau cours</a>
-</div>
 <div class="card">
-  <table class="table table-hover mb-0">
-    <thead><tr><th>Titre</th><th>Date</th><th>Heure</th><th>Durée</th><th>Enseignant</th><th>Groupe</th><th>Absences</th><th>Actions</th></tr></thead>
-    <tbody>
-      {% for c in cours %}
-      <tr>
-        <td class="fw-semibold">{{ c.titre }}</td>
-        <td>{{ c.date|date:"d/m/Y" }}</td>
-        <td>{{ c.heure_debut|time:"H:i" }}</td>
-        <td>{{ c.duree }} min</td>
-        <td>{{ c.enseignant }}</td>
-        <td><span class="badge bg-info text-dark">{{ c.groupe }}</span></td>
-        <td><span class="badge bg-{% if c.absence_set.count > 0 %}warning text-dark{% else %}success{% endif %}">{{ c.absence_set.count }}</span></td>
-        <td>
-          <a href="{% url 'cours_update' c.pk %}" class="btn btn-sm btn-outline-secondary btn-action"><i class="bi bi-pencil"></i></a>
-          <a href="{% url 'rapport_cours' c.pk %}" class="btn btn-sm btn-outline-info btn-action" title="Rapport"><i class="bi bi-file-earmark-text"></i></a>
-          <a href="{% url 'cours_delete' c.pk %}" class="btn btn-sm btn-outline-danger btn-action"><i class="bi bi-trash"></i></a>
-        </td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="8" class="text-center text-muted py-4">Aucun cours</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="card-header-custom">
+    <h2>Cours <span style="font-size:13px;font-weight:400;color:var(--ink-muted)">({{ cours.count }})</span></h2>
+  </div>
+  <div class="card-body-custom p-0">
+    {% if cours %}
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Titre</th>
+          <th>Date &amp; Heure</th>
+          <th>Durée</th>
+          <th>Enseignant</th>
+          <th>Groupe</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cours %}
+        <tr>
+          <td style="font-weight:600;color:var(--ink)">{{ c.titre }}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:12px">
+            {{ c.date|date:"d/m/Y" }}
+            {% if c.heure_debut %} · {{ c.heure_debut|time:"H:i" }}{% endif %}
+          </td>
+          <td style="color:var(--ink-muted);font-size:13px">{{ c.duree }} min</td>
+          <td>{{ c.enseignant }}</td>
+          <td><span class="badge-groupe">{{ c.groupe }}</span></td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'rapport_cours' c.pk %}" class="btn btn-sm btn-outline-secondary btn-icon" title="Rapport absences">
+                <i class="bi bi-file-earmark-text"></i>
+              </a>
+              <a href="{% url 'cours_update' c.pk %}" class="btn btn-sm btn-outline-secondary btn-icon" title="Modifier">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <a href="{% url 'cours_delete' c.pk %}" class="btn btn-sm btn-outline-danger btn-icon" title="Supprimer">
+                <i class="bi bi-trash3"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-5" style="color:var(--ink-muted)">
+      <i class="bi bi-calendar-x" style="font-size:32px;display:block;margin-bottom:10px"></i>
+      Aucun cours enregistré.
+    </div>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

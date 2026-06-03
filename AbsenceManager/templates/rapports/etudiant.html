@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Rapport étudiant · {{ etudiant }} · GestAbsences{% endblock %}
+{% block nav_etudiants %}active{% endblock %}
+{% block breadcrumb %}Rapport · {{ etudiant }}{% endblock %}
+
+{% block topbar_actions %}
+<button onclick="window.print()" class="btn btn-sm btn-outline-secondary no-print">
+  <i class="bi bi-printer"></i> Imprimer
+</button>
+<a href="{% url 'etudiant_list' %}" class="btn btn-sm btn-outline-secondary no-print">
+  <i class="bi bi-arrow-left"></i> Retour
+</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  @media print {
+    body { background: white !important; font-size: 12px; }
+    .print-header { display: block !important; }
+    .card { box-shadow: none !important; border: 1px solid #ccc !important; }
+  }
+  .print-header { display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="print-header mb-4">
+  <h1 style="font-size:18px;font-weight:700;margin:0">Relevé d'absences — {{ etudiant }}</h1>
+  <p style="color:#666;font-size:12px;margin:4px 0 0">Département · Gestion des absences</p>
+</div>
+
+<!-- INFOS ÉTUDIANT + COMPTEURS -->
+<div class="row g-3 mb-4">
+  <div class="col-md-5">
+    <div class="card h-100">
+      <div class="card-body-custom">
+        <div style="font-size:11px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px">Fiche étudiant</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+          <div class="avatar" style="width:52px;height:52px;font-size:18px">
+            {{ etudiant.prenom|first }}{{ etudiant.nom|first }}
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:18px">{{ etudiant.prenom }} {{ etudiant.nom }}</div>
+            <div style="font-size:13px;color:var(--ink-muted)">{{ etudiant.email }}</div>
+          </div>
+        </div>
+        {% if etudiant.groupe %}
+        <div>
+          <div style="font-size:11px;color:var(--ink-muted);margin-bottom:4px">Groupe</div>
+          <span class="badge-groupe" style="font-size:13px;padding:5px 12px">{{ etudiant.groupe }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="row g-3 h-100">
+      <div class="col-4">
+        <div class="stat-card text-center">
+          <div style="font-size:11px;color:var(--ink-muted);margin-bottom:6px">Total absences</div>
+          <div style="font-size:32px;font-weight:700;color:var(--ink)">{{ total }}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="stat-card text-center" style="border-color:var(--success)">
+          <div style="font-size:11px;color:var(--ink-muted);margin-bottom:6px">Justifiées</div>
+          <div style="font-size:32px;font-weight:700;color:var(--success)">{{ justifiees }}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="stat-card text-center" style="border-color:var(--danger)">
+          <div style="font-size:11px;color:var(--ink-muted);margin-bottom:6px">Non justifiées</div>
+          <div style="font-size:32px;font-weight:700;color:var(--danger)">{{ non_justifiees }}</div>
+        </div>
+      </div>
+
+      {% if total > 0 %}
+      <div class="col-12">
+        <div class="card" style="padding:14px 16px">
+          <div style="font-size:11px;color:var(--ink-muted);margin-bottom:8px">Répartition</div>
+          <div style="background:var(--border);border-radius:20px;height:10px;overflow:hidden">
+            <div style="height:100%;width:{% widthratio justifiees total 100 %}%;background:var(--success);border-radius:20px;transition:.3s"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--ink-muted)">
+            <span style="color:var(--success)">{{ justifiees }} justifiée(s)</span>
+            <span style="color:var(--danger)">{{ non_justifiees }} non justifiée(s)</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- TABLEAU DÉTAILLÉ -->
+<div class="card">
+  <div class="card-header-custom">
+    <h2>Détail des absences</h2>
+  </div>
+  <div class="card-body-custom p-0">
+    {% if absences %}
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Cours</th>
+          <th>Enseignant</th>
+          <th>Date</th>
+          <th>Durée</th>
+          <th>Statut</th>
+          <th>Justification</th>
+          <th class="no-print">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for absence in absences %}
+        <tr>
+          <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-muted)">{{ forloop.counter }}</td>
+          <td style="font-weight:500">{{ absence.cours.titre }}</td>
+          <td style="font-size:13px;color:var(--ink-muted)">{{ absence.cours.enseignant }}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:12px">{{ absence.cours.date|date:"d/m/Y" }}</td>
+          <td style="font-size:12px;color:var(--ink-muted)">{{ absence.cours.duree }} min</td>
+          <td>
+            {% if absence.justifie %}
+              <span class="badge-justifie">✓ Justifiée</span>
+            {% else %}
+              <span class="badge-non-justifie">✗ Non justifiée</span>
+            {% endif %}
+          </td>
+          <td style="font-size:12px;color:var(--ink-muted);max-width:200px">
+            {{ absence.justification|default:"—" }}
+          </td>
+          <td class="no-print">
+            {% if not absence.justifie %}
+            <a href="{% url 'absence_valider' absence.pk %}" class="btn btn-sm btn-outline-success btn-icon" title="Valider">
+              <i class="bi bi-check2-circle"></i>
+            </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr style="background:var(--surface-alt)">
+          <td colspan="5" style="font-weight:700;font-size:13px;padding:10px 14px">Total</td>
+          <td colspan="3" style="padding:10px 14px">
+            <span class="badge-justifie" style="margin-right:6px">{{ justifiees }} justifiée(s)</span>
+            <span class="badge-non-justifie">{{ non_justifiees }} non justifiée(s)</span>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+    {% else %}
+    <div class="text-center py-5" style="color:var(--ink-muted)">
+      <i class="bi bi-check-circle" style="font-size:32px;display:block;margin-bottom:10px;color:var(--success)"></i>
+      Aucune absence enregistrée pour cet étudiant.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="print-header mt-4" style="font-size:11px;color:#999;border-top:1px solid #ccc;padding-top:8px">
+  Document généré le {% now "d/m/Y à H:i" %} · GestAbsences
+</div>
+{% endblock %}

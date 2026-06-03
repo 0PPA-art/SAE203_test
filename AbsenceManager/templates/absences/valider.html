@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Valider une absence · GestAbsences{% endblock %}
+{% block nav_absences %}active{% endblock %}
+{% block breadcrumb %}Valider une absence{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6 col-md-8">
+
+    <!-- INFO ABSENCE -->
+    <div class="card mb-4">
+      <div class="card-header-custom" style="padding-bottom:14px;border-bottom:1px solid var(--border)">
+        <h2 style="display:flex;align-items:center;gap:8px">
+          <i class="bi bi-info-circle" style="color:var(--accent)"></i> Détail de l'absence
+        </h2>
+      </div>
+      <div class="card-body-custom">
+        <div class="row g-3">
+          <div class="col-6">
+            <div style="font-size:11px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Étudiant</div>
+            <div style="font-weight:600">{{ absence.etudiant }}</div>
+          </div>
+          <div class="col-6">
+            <div style="font-size:11px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Groupe</div>
+            <div><span class="badge-groupe">{{ absence.etudiant.groupe }}</span></div>
+          </div>
+          <div class="col-6">
+            <div style="font-size:11px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Cours</div>
+            <div style="font-weight:500">{{ absence.cours.titre }}</div>
+          </div>
+          <div class="col-6">
+            <div style="font-size:11px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Date du cours</div>
+            <div style="font-family:'DM Mono',monospace;font-size:13px">{{ absence.cours.date|date:"d/m/Y" }}</div>
+          </div>
+          <div class="col-12">
+            <div style="font-size:11px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Statut actuel</div>
+            {% if absence.justifie %}
+              <span class="badge-justifie">✓ Déjà justifiée</span>
+            {% else %}
+              <span class="badge-non-justifie">✗ Non justifiée</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULAIRE VALIDATION -->
+    <div class="card" style="border-color:var(--success)">
+      <div class="card-header-custom" style="padding-bottom:14px;border-bottom:1px solid var(--border)">
+        <h2 style="display:flex;align-items:center;gap:8px;color:var(--success)">
+          <i class="bi bi-check2-circle"></i> Valider avec justificatif
+        </h2>
+      </div>
+      <div class="card-body-custom">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="justification">
+              Justification <span style="color:var(--ink-muted);font-weight:400">(motif, document, etc.)</span>
+            </label>
+            <textarea name="justification" id="justification" class="form-control" rows="4"
+              placeholder="Ex : Certificat médical fourni le 02/06/2026. Maladie confirmée.">{{ absence.justification|default:'' }}</textarea>
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-check2"></i> Marquer comme justifiée
+            </button>
+            <a href="{% url 'absence_list' %}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left"></i> Retour
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

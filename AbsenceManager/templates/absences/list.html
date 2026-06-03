@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Absences · GestAbsences{% endblock %}
+{% block nav_absences %}active{% endblock %}
+{% block breadcrumb %}Absences{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'absence_create' %}" class="btn btn-primary btn-sm">
+  <i class="bi bi-plus-lg"></i> Saisir une absence
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- FILTRES -->
+<div class="filters-bar">
+  <label><i class="bi bi-funnel"></i> Filtrer :</label>
+  <form method="get" class="d-flex gap-2 align-items-center flex-wrap">
+    <select name="cours" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
+      <option value="">Tous les cours</option>
+      {% for c in cours_list %}
+        <option value="{{ c.pk }}" {% if request.GET.cours == c.pk|stringformat:"s" %}selected{% endif %}>
+          {{ c.titre }} – {{ c.date|date:"d/m/Y" }}
+        </option>
+      {% endfor %}
+    </select>
+    <select name="statut" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
+      <option value="">Tous statuts</option>
+      <option value="j" {% if request.GET.statut == 'j' %}selected{% endif %}>✓ Justifiées</option>
+      <option value="nj" {% if request.GET.statut == 'nj' %}selected{% endif %}>✗ Non justifiées</option>
+    </select>
+    {% if request.GET.cours or request.GET.statut %}
+      <a href="{% url 'absence_list' %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-x"></i> Effacer
+      </a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header-custom">
+    <h2>Absences <span style="font-size:13px;font-weight:400;color:var(--ink-muted)">({{ absences.count }})</span></h2>
+  </div>
+  <div class="card-body-custom p-0">
+    {% if absences %}
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Étudiant</th>
+          <th>Cours</th>
+          <th>Date cours</th>
+          <th>Saisie le</th>
+          <th>Statut</th>
+          <th>Justification</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for absence in absences %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="avatar">{{ absence.etudiant.prenom|first }}{{ absence.etudiant.nom|first }}</div>
+              {{ absence.etudiant }}
+            </div>
+          </td>
+          <td style="font-weight:500">{{ absence.cours.titre }}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--ink-muted)">
+            {{ absence.cours.date|date:"d/m/Y" }}
+          </td>
+          <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--ink-muted)">
+            {{ absence.date_saisie|date:"d/m/Y H:i" }}
+          </td>
+          <td>
+            {% if absence.justifie %}
+              <span class="badge-justifie">✓ Justifiée</span>
+            {% else %}
+              <span class="badge-non-justifie">✗ Non justifiée</span>
+            {% endif %}
+          </td>
+          <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--ink-muted)">
+            {{ absence.justification|default:"—" }}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              {% if not absence.justifie %}
+              <a href="{% url 'absence_valider' absence.pk %}" class="btn btn-sm btn-outline-success btn-icon" title="Valider / justifier">
+                <i class="bi bi-check2-circle"></i>
+              </a>
+              {% endif %}
+              <a href="{% url 'absence_update' absence.pk %}" class="btn btn-sm btn-outline-secondary btn-icon" title="Modifier">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <a href="{% url 'absence_delete' absence.pk %}" class="btn btn-sm btn-outline-danger btn-icon" title="Supprimer">
+                <i class="bi bi-trash3"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-5" style="color:var(--ink-muted)">
+      <i class="bi bi-clipboard-check" style="font-size:32px;display:block;margin-bottom:10px"></i>
+      Aucune absence trouvée.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

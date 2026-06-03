@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Rapport cours · {{ cours }} · GestAbsences{% endblock %}
+{% block nav_cours %}active{% endblock %}
+{% block breadcrumb %}Rapport · {{ cours.titre }}{% endblock %}
+
+{% block topbar_actions %}
+<button onclick="window.print()" class="btn btn-sm btn-outline-secondary no-print">
+  <i class="bi bi-printer"></i> Imprimer
+</button>
+<a href="{% url 'cours_list' %}" class="btn btn-sm btn-outline-secondary no-print">
+  <i class="bi bi-arrow-left"></i> Retour
+</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  @media print {
+    body { background: white !important; font-size: 12px; }
+    .print-header { display: block !important; }
+    table { font-size: 11px; }
+    .card { box-shadow: none !important; border: 1px solid #ccc !important; }
+  }
+  .print-header { display: none; }
+  .absent-row td { background: #fff5f5 !important; }
+  .present-row td { background: #f0fdf4 !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- PRINT HEADER (visible seulement à l'impression) -->
+<div class="print-header mb-4">
+  <h1 style="font-size:18px;font-weight:700;margin:0">Fiche d'absences — {{ cours.titre }}</h1>
+  <p style="color:#666;font-size:12px;margin:4px 0 0">Département · Gestion des absences</p>
+</div>
+
+<!-- INFOS COURS -->
+<div class="row g-3 mb-4">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-body-custom">
+        <div style="font-size:11px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Informations du cours</div>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div style="font-size:11px;color:var(--ink-muted);margin-bottom:2px">Titre</div>
+            <div style="font-weight:700;font-size:16px">{{ cours.titre }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div style="font-size:11px;color:var(--ink-muted);margin-bottom:2px">Date</div>
+            <div style="font-family:'DM Mono',monospace;font-weight:600">{{ cours.date|date:"l d MMMM Y" }}{{ cours.date|date:"d/m/Y" }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div style="font-size:11px;color:var(--ink-muted);margin-bottom:2px">Heure</div>
+            <div style="font-family:'DM Mono',monospace">{{ cours.heure_debut|time:"H:i" }} · {{ cours.duree }} min</div>
+          </div>
+          <div class="col-sm-6">
+            <div style="font-size:11px;color:var(--ink-muted);margin-bottom:2px">Enseignant</div>
+            <div style="font-weight:500">{{ cours.enseignant }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div style="font-size:11px;color:var(--ink-muted);margin-bottom:2px">Groupe</div>
+            <span class="badge-groupe">{{ cours.groupe }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="col-md-4">
+    <div class="row g-3 h-100">
+      <div class="col-6 col-md-12">
+        <div class="stat-card" style="padding:14px">
+          <div style="font-size:11px;color:var(--ink-muted);margin-bottom:4px">Effectif total</div>
+          <div style="font-size:24px;font-weight:700">{{ etudiants.count }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-12">
+        <div class="stat-card" style="padding:14px;border-color:var(--danger)">
+          <div style="font-size:11px;color:var(--ink-muted);margin-bottom:4px">Absents</div>
+          <div style="font-size:24px;font-weight:700;color:var(--danger)">{{ absences.count }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LISTE ÉTUDIANTS -->
+<div class="card">
+  <div class="card-header-custom">
+    <h2>Liste de présence</h2>
+    <div class="no-print" style="display:flex;gap:8px">
+      <a href="{% url 'import_absences' %}?cours={{ cours.pk }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-upload"></i> Importer absences
+      </a>
+    </div>
+  </div>
+  <div class="card-body-custom p-0">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Étudiant</th>
+          <th>Email</th>
+          <th>Présence</th>
+          <th>Justification</th>
+          <th class="no-print">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for etudiant in etudiants %}
+          {% if etudiant.id in absents_ids %}
+            <tr class="absent-row">
+              <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-muted)">{{ forloop.counter }}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="avatar" style="background:#fee2e2;color:#dc2626">{{ etudiant.prenom|first }}{{ etudiant.nom|first }}</div>
+                  {{ etudiant }}
+                </div>
+              </td>
+              <td style="font-size:12px;color:var(--ink-muted)">{{ etudiant.email }}</td>
+              <td><span class="badge-non-justifie">✗ Absent</span></td>
+              <td style="font-size:12px;color:var(--ink-muted)">
+                {% for ab in absences %}
+                  {% if ab.etudiant.id == etudiant.id %}
+                    {% if ab.justifie %}
+                      <span class="badge-justifie" style="font-size:10px">✓ Justifiée</span>
+                      <span style="display:block;margin-top:2px">{{ ab.justification|default:"" }}</span>
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+              </td>
+              <td class="no-print">
+                {% for ab in absences %}
+                  {% if ab.etudiant.id == etudiant.id %}
+                    <a href="{% url 'absence_valider' ab.pk %}" class="btn btn-sm btn-outline-success btn-icon" title="Valider">
+                      <i class="bi bi-check2-circle"></i>
+                    </a>
+                  {% endif %}
+                {% endfor %}
+              </td>
+            </tr>
+          {% else %}
+            <tr class="present-row">
+              <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-muted)">{{ forloop.counter }}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="avatar" style="background:#dcfce7;color:#16a34a">{{ etudiant.prenom|first }}{{ etudiant.nom|first }}</div>
+                  {{ etudiant }}
+                </div>
+              </td>
+              <td style="font-size:12px;color:var(--ink-muted)">{{ etudiant.email }}</td>
+              <td><span class="badge-justifie">✓ Présent</span></td>
+              <td>—</td>
+              <td class="no-print">
+                <a href="{% url 'absence_create' %}" class="btn btn-sm btn-outline-danger btn-icon" title="Signaler absent">
+                  <i class="bi bi-x-circle"></i>
+                </a>
+              </td>
+            </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FOOTER IMPRESSION -->
+<div class="print-header mt-4" style="font-size:11px;color:#999;border-top:1px solid #ccc;padding-top:8px">
+  Document généré le {% now "d/m/Y à H:i" %} · GestAbsences
+</div>
+{% endblock %}

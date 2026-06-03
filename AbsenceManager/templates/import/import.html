@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Import CSV · GestAbsences{% endblock %}
+{% block nav_import %}active{% endblock %}
+{% block breadcrumb %}Import d'absences{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- FORMULAIRE IMPORT -->
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header-custom">
+        <h2><i class="bi bi-upload" style="color:var(--accent)"></i> Importer des absences via CSV</h2>
+      </div>
+      <div class="card-body-custom">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <div class="mb-4">
+            <label class="form-label" for="cours_id">
+              Cours concerné <span style="color:var(--danger)">*</span>
+            </label>
+            <select name="cours_id" id="cours_id" class="form-select" required>
+              <option value="">— Sélectionnez un cours —</option>
+              {% for c in cours_list %}
+                <option value="{{ c.pk }}" {% if request.GET.cours == c.pk|stringformat:"s" %}selected{% endif %}>
+                  {{ c.titre }} — {{ c.date|date:"d/m/Y" }} ({{ c.groupe }})
+                </option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Les étudiants du fichier doivent appartenir au groupe de ce cours.</div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label" for="fichier">
+              Fichier CSV <span style="color:var(--danger)">*</span>
+            </label>
+            <input type="file" name="fichier" id="fichier" class="form-control" accept=".csv,.txt" required>
+            <div class="form-text">Format accepté : <code>.csv</code> encodé en UTF-8</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-cloud-upload"></i> Lancer l'import
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- RÉSULTATS -->
+    {% if resultats %}
+    <div class="card mt-4">
+      <div class="card-header-custom">
+        <h2>Résultat de l'import</h2>
+      </div>
+      <div class="card-body-custom">
+        <div class="row g-3 mb-3">
+          <div class="col-4">
+            <div style="text-align:center;padding:14px;background:var(--success-light);border-radius:8px">
+              <div style="font-size:28px;font-weight:700;color:var(--success)">{{ resultats.ajoutes }}</div>
+              <div style="font-size:12px;color:var(--success)">Ajouté(s)</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div style="text-align:center;padding:14px;background:var(--warning-light);border-radius:8px">
+              <div style="font-size:28px;font-weight:700;color:var(--warning)">{{ resultats.ignores }}</div>
+              <div style="font-size:12px;color:var(--warning)">Ignoré(s)</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div style="text-align:center;padding:14px;background:var(--danger-light);border-radius:8px">
+              <div style="font-size:28px;font-weight:700;color:var(--danger)">{{ resultats.erreurs|length }}</div>
+              <div style="font-size:12px;color:var(--danger)">Erreur(s)</div>
+            </div>
+          </div>
+        </div>
+
+        {% if resultats.erreurs %}
+        <div style="background:var(--danger-light);border-radius:8px;padding:14px">
+          <div style="font-size:12px;font-weight:600;color:var(--danger);margin-bottom:8px">
+            <i class="bi bi-exclamation-triangle-fill"></i> Erreurs détectées :
+          </div>
+          {% for err in resultats.erreurs %}
+            <div style="font-size:12px;font-family:'DM Mono',monospace;color:var(--danger);margin-bottom:3px">
+              {{ err }}
+            </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div style="background:var(--success-light);border-radius:8px;padding:12px;font-size:13px;color:var(--success)">
+          <i class="bi bi-check-circle-fill"></i> Import terminé sans erreur.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- AIDE FORMAT -->
+  <div class="col-lg-5">
+    <div class="card" style="border-left:3px solid var(--accent)">
+      <div class="card-header-custom">
+        <h2><i class="bi bi-question-circle" style="color:var(--accent)"></i> Format du fichier attendu</h2>
+      </div>
+      <div class="card-body-custom">
+
+        <p style="font-size:13px;color:var(--ink-soft)">
+          Le fichier CSV doit respecter la structure suivante, avec une <strong>ligne d'en-tête</strong> obligatoire :
+        </p>
+
+        <!-- COLONNES -->
+        <div style="margin-bottom:16px">
+          <div style="font-size:12px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Colonnes</div>
+          <table style="font-size:12px;width:100%;border-collapse:collapse">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border)">
+                <th style="text-align:left;padding:6px 8px;color:var(--ink-muted);font-size:11px">Colonne</th>
+                <th style="text-align:left;padding:6px 8px;color:var(--ink-muted);font-size:11px">Obligatoire</th>
+                <th style="text-align:left;padding:6px 8px;color:var(--ink-muted);font-size:11px">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:7px 8px;font-family:'DM Mono',monospace;font-weight:600;color:var(--accent)">email</td>
+                <td style="padding:7px 8px"><span class="badge-non-justifie" style="font-size:10px">Oui</span></td>
+                <td style="padding:7px 8px;color:var(--ink-soft)">Email de l'étudiant (doit correspondre à un étudiant du groupe)</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:7px 8px;font-family:'DM Mono',monospace;font-weight:600;color:var(--accent)">justifie</td>
+                <td style="padding:7px 8px"><span class="badge-non-justifie" style="font-size:10px">Oui</span></td>
+                <td style="padding:7px 8px;color:var(--ink-soft)"><code>1</code> = justifiée, <code>0</code> = non justifiée</td>
+              </tr>
+              <tr>
+                <td style="padding:7px 8px;font-family:'DM Mono',monospace;font-weight:600;color:var(--accent)">justification</td>
+                <td style="padding:7px 8px"><span class="badge-justifie" style="font-size:10px">Non</span></td>
+                <td style="padding:7px 8px;color:var(--ink-soft)">Texte libre (motif, référence document, etc.)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- EXEMPLE -->
+        <div style="margin-bottom:16px">
+          <div style="font-size:12px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Exemple de fichier</div>
+          <pre style="background:var(--ink);color:#a5f3fc;border-radius:8px;padding:14px;font-size:12px;overflow-x:auto;margin:0;line-height:1.6">email,justifie,justification
+jean.dupont@etud.fr,0,
+marie.martin@etud.fr,1,Certificat médical
+paul.leroy@etud.fr,0,
+alice.morel@etud.fr,1,Convocation officielle</pre>
+        </div>
+
+        <!-- RÈGLES -->
+        <div style="font-size:12px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Règles importantes</div>
+        <ul style="font-size:13px;color:var(--ink-soft);padding-left:18px;margin:0;line-height:1.8">
+          <li>Séparateur : <strong>virgule</strong> (<code>,</code>)</li>
+          <li>Encodage : <strong>UTF-8</strong></li>
+          <li>La 1ère ligne est l'en-tête et sera <strong>ignorée</strong></li>
+          <li>Si une absence existe déjà pour cet étudiant sur ce cours, elle sera <strong>ignorée</strong></li>
+          <li>Un email inconnu ou n'appartenant pas au groupe génère une <strong>erreur</strong></li>
+        </ul>
+
+        <div class="mt-3" style="background:var(--accent-light);border-radius:8px;padding:12px;font-size:12px;color:var(--accent-dark)">
+          <i class="bi bi-lightbulb-fill"></i>
+          <strong>Conseil :</strong> Vous pouvez exporter la liste des étudiants du groupe depuis l'onglet Étudiants pour vous aider à construire le fichier.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

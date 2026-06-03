@@ -1,60 +1,112 @@
-{% extends 'base.html' %}
-{% block titre %}Accueil{% endblock %}
-{% block content %}
-<h4 class="mb-4">Tableau de bord</h4>
+{% extends "base.html" %}
+{% block title %}Tableau de bord · GestAbsences{% endblock %}
+{% block nav_home %}active{% endblock %}
+{% block breadcrumb %}Tableau de bord{% endblock %}
 
-<div class="row g-3 mb-4">
-  <div class="col-md-3">
-    <div class="card p-3 text-center">
-      <div class="fs-1 text-primary"><i class="bi bi-people-fill"></i></div>
-      <div class="fs-3 fw-bold">{{ nb_groupes }}</div>
-      <div class="text-muted small">Groupes</div>
-    </div>
+{% block content %}
+<div class="mb-4">
+  <h2 style="font-size:22px;font-weight:700;margin:0 0 4px">Bonjour 👋</h2>
+  <p style="color:var(--ink-muted);font-size:14px;margin:0">Vue d'ensemble de la gestion des absences du département.</p>
+</div>
+
+<!-- STATS -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#eff6ff;color:#2563eb"><i class="bi bi-people-fill"></i></div>
+    <div class="stat-val" style="color:#2563eb">{{ nb_groupes }}</div>
+    <div class="stat-label">Groupes</div>
   </div>
-  <div class="col-md-3">
-    <div class="card p-3 text-center">
-      <div class="fs-1 text-success"><i class="bi bi-person-circle"></i></div>
-      <div class="fs-3 fw-bold">{{ nb_etudiants }}</div>
-      <div class="text-muted small">Étudiants</div>
-    </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#f0fdf4;color:#16a34a"><i class="bi bi-person-badge-fill"></i></div>
+    <div class="stat-val" style="color:#16a34a">{{ nb_etudiants }}</div>
+    <div class="stat-label">Étudiants</div>
   </div>
-  <div class="col-md-3">
-    <div class="card p-3 text-center">
-      <div class="fs-1 text-warning"><i class="bi bi-book"></i></div>
-      <div class="fs-3 fw-bold">{{ nb_cours }}</div>
-      <div class="text-muted small">Cours</div>
-    </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fdf4ff;color:#9333ea"><i class="bi bi-person-workspace"></i></div>
+    <div class="stat-val" style="color:#9333ea">{{ nb_enseignants }}</div>
+    <div class="stat-label">Enseignants</div>
   </div>
-  <div class="col-md-3">
-    <div class="card p-3 text-center">
-      <div class="fs-1 text-danger"><i class="bi bi-calendar-x"></i></div>
-      <div class="fs-3 fw-bold">{{ nb_absences }}</div>
-      <div class="text-muted small">Absences</div>
-    </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fff7ed;color:#ea580c"><i class="bi bi-calendar3-fill"></i></div>
+    <div class="stat-val" style="color:#ea580c">{{ nb_cours }}</div>
+    <div class="stat-label">Cours</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fef2f2;color:#dc2626"><i class="bi bi-clipboard-x-fill"></i></div>
+    <div class="stat-val" style="color:#dc2626">{{ nb_absences }}</div>
+    <div class="stat-label">Absences</div>
   </div>
 </div>
 
-<div class="card p-3">
-  <h6 class="mb-3">Absences récentes</h6>
-  <table class="table table-hover mb-0">
-    <thead><tr><th>Étudiant</th><th>Cours</th><th>Statut</th></tr></thead>
-    <tbody>
-      {% for a in absences_recentes %}
-      <tr>
-        <td>{{ a.etudiant }}</td>
-        <td>{{ a.cours.titre }}</td>
-        <td>
-          {% if a.justifie %}
-            <span class="badge bg-success">Justifiée</span>
-          {% else %}
-            <span class="badge bg-danger">Non justifiée</span>
-          {% endif %}
-        </td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="3" class="text-muted text-center">Aucune absence</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<!-- RECENT ABSENCES + QUICK LINKS -->
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header-custom">
+        <h2>Absences récentes</h2>
+        <a href="{% url 'absence_list' %}" class="btn btn-sm btn-outline-secondary">Tout voir</a>
+      </div>
+      <div class="card-body-custom p-0">
+        {% if absences_recentes %}
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Étudiant</th>
+              <th>Cours</th>
+              <th>Date saisie</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for absence in absences_recentes %}
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="avatar">{{ absence.etudiant.prenom|first }}{{ absence.etudiant.nom|first }}</div>
+                  {{ absence.etudiant }}
+                </div>
+              </td>
+              <td>{{ absence.cours.titre }}</td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--ink-muted)">{{ absence.date_saisie|date:"d/m/Y H:i" }}</td>
+              <td>
+                {% if absence.justifie %}
+                  <span class="badge-justifie">✓ Justifiée</span>
+                {% else %}
+                  <span class="badge-non-justifie">✗ Non justifiée</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-5" style="color:var(--ink-muted)">
+          <i class="bi bi-inbox" style="font-size:28px;display:block;margin-bottom:8px"></i>
+          Aucune absence enregistrée
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header-custom"><h2>Accès rapide</h2></div>
+      <div class="card-body-custom" style="display:flex;flex-direction:column;gap:8px">
+        <a href="{% url 'cours_create' %}" class="btn btn-primary w-100 text-start d-flex align-items-center gap-2">
+          <i class="bi bi-plus-circle"></i> Nouveau cours
+        </a>
+        <a href="{% url 'absence_create' %}" class="btn btn-outline-secondary w-100 text-start d-flex align-items-center gap-2">
+          <i class="bi bi-clipboard-x"></i> Saisir une absence
+        </a>
+        <a href="{% url 'import_absences' %}" class="btn btn-outline-secondary w-100 text-start d-flex align-items-center gap-2">
+          <i class="bi bi-upload"></i> Importer un CSV
+        </a>
+        <a href="{% url 'etudiant_create' %}" class="btn btn-outline-secondary w-100 text-start d-flex align-items-center gap-2">
+          <i class="bi bi-person-plus"></i> Ajouter un étudiant
+        </a>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

@@ -1,17 +1,36 @@
-{% extends 'base.html' %}
-{% block titre %}Suppression{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ titre }} · GestAbsences{% endblock %}
+{% block breadcrumb %}{{ titre }}{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-5">
-    <div class="card p-4 text-center">
-      <div class="fs-1 text-danger mb-2"><i class="bi bi-exclamation-triangle-fill"></i></div>
-      <h5>{{ titre }}</h5>
-      <p class="text-muted">Voulez-vous vraiment supprimer <strong>{{ objet }}</strong> ? Cette action est irréversible.</p>
-      <form method="post" class="d-flex gap-2 justify-content-center mt-3">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Supprimer</button>
-        <a href="javascript:history.back()" class="btn btn-secondary">Annuler</a>
-      </form>
+  <div class="col-lg-5 col-md-7">
+    <div class="card" style="border-color:var(--danger)">
+      <div class="card-header-custom" style="padding-bottom:16px;border-bottom:1px solid var(--border)">
+        <h2 style="color:var(--danger);display:flex;align-items:center;gap:8px">
+          <i class="bi bi-exclamation-triangle-fill"></i> {{ titre }}
+        </h2>
+      </div>
+      <div class="card-body-custom">
+        <p style="font-size:14px;color:var(--ink-soft);margin-bottom:6px">
+          Vous êtes sur le point de supprimer :
+        </p>
+        <div style="background:var(--danger-light);border-radius:8px;padding:12px 16px;margin-bottom:20px;font-weight:600;color:var(--danger)">
+          {{ objet }}
+        </div>
+        <p style="font-size:13px;color:var(--ink-muted)">
+          Cette action est <strong>irréversible</strong>. Voulez-vous continuer ?
+        </p>
+        <form method="post" class="d-flex gap-2 mt-4">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash3"></i> Oui, supprimer
+          </button>
+          <a href="javascript:history.back()" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Annuler
+          </a>
+        </form>
+      </div>
     </div>
   </div>
 </div>

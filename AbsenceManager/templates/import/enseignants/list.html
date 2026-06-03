@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Enseignants · GestAbsences{% endblock %}
+{% block nav_enseignants %}active{% endblock %}
+{% block breadcrumb %}Enseignants{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'enseignant_create' %}" class="btn btn-primary btn-sm">
+  <i class="bi bi-person-plus"></i> Nouvel enseignant
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header-custom">
+    <h2>Enseignants <span style="font-size:13px;font-weight:400;color:var(--ink-muted)">({{ enseignants.count }})</span></h2>
+  </div>
+  <div class="card-body-custom p-0">
+    {% if enseignants %}
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Enseignant</th>
+          <th>Email</th>
+          <th>Cours</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ens in enseignants %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="background:#fdf4ff;color:#9333ea">
+                {{ ens.prenom|first }}{{ ens.nom|first }}
+              </div>
+              <div style="font-weight:600;color:var(--ink)">{{ ens.prenom }} {{ ens.nom }}</div>
+            </div>
+          </td>
+          <td style="font-size:13px;color:var(--ink-muted)">{{ ens.email }}</td>
+          <td style="font-size:13px;color:var(--ink-muted)">
+            {{ ens.cours_set.count }} cours
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'enseignant_update' ens.pk %}" class="btn btn-sm btn-outline-secondary btn-icon" title="Modifier">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <a href="{% url 'enseignant_delete' ens.pk %}" class="btn btn-sm btn-outline-danger btn-icon" title="Supprimer">
+                <i class="bi bi-trash3"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-5" style="color:var(--ink-muted)">
+      <i class="bi bi-person-workspace" style="font-size:32px;display:block;margin-bottom:10px"></i>
+      Aucun enseignant enregistré.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
