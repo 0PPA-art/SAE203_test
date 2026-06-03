@@ -12,7 +12,7 @@ class Etudiant(models.Model):
     prenom = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
     groupe = models.ForeignKey(Groupe, on_delete=models.SET_NULL, null=True, blank=True)
-    photo = models.ImageField(upload_to='photos/', blank=True, null=True)
+    photo = models.CharField(max_length=255, blank=True, null=True)
 
     def __str__(self):
         return f"{self.prenom} {self.nom}"
@@ -35,9 +35,12 @@ class Cours(models.Model):
     enseignant = models.ForeignKey(Enseignant, on_delete=models.CASCADE)
     groupe = models.ForeignKey(Groupe, on_delete=models.CASCADE)
 
+    class Meta:                          # ← ajouter ceci
+        verbose_name = "Cours"
+        verbose_name_plural = "Cours"
+
     def __str__(self):
         return f"{self.titre} - {self.date}"
-
 
 class Absence(models.Model):
     etudiant = models.ForeignKey(Etudiant, on_delete=models.CASCADE)

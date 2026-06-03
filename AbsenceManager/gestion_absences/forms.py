@@ -1,27 +1,60 @@
 from django import forms
-from .models import Absence, Etudiant, Cours
+from .models import Groupe, Etudiant, Enseignant, Cours, Absence
+
+
+class GroupeForm(forms.ModelForm):
+    class Meta:
+        model = Groupe
+        fields = ['nom']
+        widgets = {
+            'nom': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nom du groupe'}),
+        }
+
+
+class EtudiantForm(forms.ModelForm):
+    class Meta:
+        model = Etudiant
+        fields = ['nom', 'prenom', 'email', 'groupe']
+        widgets = {
+            'nom':    forms.TextInput(attrs={'class': 'form-control'}),
+            'prenom': forms.TextInput(attrs={'class': 'form-control'}),
+            'email':  forms.EmailInput(attrs={'class': 'form-control'}),
+            'groupe': forms.Select(attrs={'class': 'form-select'}),
+        }
+
+
+class EnseignantForm(forms.ModelForm):
+    class Meta:
+        model = Enseignant
+        fields = ['nom', 'prenom', 'email']
+        widgets = {
+            'nom':    forms.TextInput(attrs={'class': 'form-control'}),
+            'prenom': forms.TextInput(attrs={'class': 'form-control'}),
+            'email':  forms.EmailInput(attrs={'class': 'form-control'}),
+        }
+
+
+class CoursForm(forms.ModelForm):
+    class Meta:
+        model = Cours
+        fields = ['titre', 'date', 'heure_debut', 'duree', 'enseignant', 'groupe']
+        widgets = {
+            'titre':      forms.TextInput(attrs={'class': 'form-control'}),
+            'date':       forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'heure_debut': forms.TimeInput(attrs={'class': 'form-control', 'type': 'time'}),
+            'duree':      forms.NumberInput(attrs={'class': 'form-control'}),
+            'enseignant': forms.Select(attrs={'class': 'form-select'}),
+            'groupe':     forms.Select(attrs={'class': 'form-select'}),
+        }
+
 
 class AbsenceForm(forms.ModelForm):
     class Meta:
         model = Absence
         fields = ['etudiant', 'cours', 'justifie', 'justification']
         widgets = {
-            'justification': forms.Textarea(attrs={
-                'rows': 4,
-                'placeholder': 'Entrez la justification ici (facultatif si non justifié)...'
-            }),
-            'etudiant': forms.Select(attrs={'class': 'form-control'}),
-            'cours': forms.Select(attrs={'class': 'form-control'}),
+            'etudiant':      forms.Select(attrs={'class': 'form-select'}),
+            'cours':         forms.Select(attrs={'class': 'form-select'}),
+            'justifie':      forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'justification': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
-        labels = {
-            'etudiant': 'Étudiant',
-            'cours': 'Cours',
-            'justifie': 'Absence justifiée ?',
-            'justification': 'Justification',
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Optimisation des listes déroulantes
-        self.fields['etudiant'].queryset = Etudiant.objects.select_related('groupe').order_by('nom', 'prenom')
-        self.fields['cours'].queryset = Cours.objects.select_related('enseignant', 'groupe').order_by('-date', 'titre')

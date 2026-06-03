@@ -1,0 +1,1218 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GestAbsences — Gestion des absences</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css">
+<style>
+  :root {
+    --primary: #1a1a2e;
+    --accent: #e94560;
+    --accent2: #0f3460;
+    --surface: #16213e;
+    --surface2: #0d1b2a;
+    --text: #e0e0e0;
+    --text2: #9ba3af;
+    --border: rgba(255,255,255,0.1);
+    --success: #2ecc71;
+    --warning: #f39c12;
+    --danger: #e74c3c;
+    --info: #3498db;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--primary); color: var(--text); min-height: 100vh; }
+  
+  .app { display: flex; min-height: 100vh; }
+  
+  /* Sidebar */
+  .sidebar { width: 220px; background: var(--surface2); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+  .sidebar-header { padding: 20px 16px; border-bottom: 1px solid var(--border); }
+  .sidebar-logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 36px; height: 36px; background: var(--accent); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; }
+  .logo-text { font-size: 15px; font-weight: 700; color: white; }
+  .logo-sub { font-size: 10px; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; }
+  
+  .sidebar-nav { flex: 1; padding: 12px 8px; overflow-y: auto; }
+  .nav-section { margin-bottom: 16px; }
+  .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text2); padding: 4px 8px 8px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius); cursor: pointer; font-size: 13px; color: var(--text2); transition: all 0.15s; margin-bottom: 2px; }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+  .nav-item.active { background: rgba(233,69,96,0.15); color: var(--accent); }
+  .nav-item i { font-size: 16px; }
+  
+  /* Main content */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: var(--surface2); border-bottom: 1px solid var(--border); padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; }
+  .topbar-title { font-size: 16px; font-weight: 600; color: white; }
+  .topbar-actions { display: flex; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all 0.15s; }
+  .btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn-primary:hover { background: #d63851; }
+  .btn-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.06); }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn-danger { background: transparent; color: var(--danger); border-color: rgba(231,76,60,0.3); }
+  .btn-danger:hover { background: rgba(231,76,60,0.1); }
+  .btn-success { background: transparent; color: var(--success); border-color: rgba(46,204,113,0.3); }
+  .btn-success:hover { background: rgba(46,204,113,0.1); }
+  .btn-info { background: transparent; color: var(--info); border-color: rgba(52,152,219,0.3); }
+  .btn-info:hover { background: rgba(52,152,219,0.1); }
+  
+  .content { flex: 1; overflow-y: auto; padding: 20px 24px; }
+  
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 16px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .card-title { font-size: 14px; font-weight: 600; color: white; }
+  
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+  .stat-icon { width: 36px; height: 36px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px; }
+  .stat-value { font-size: 24px; font-weight: 700; color: white; }
+  .stat-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text2); border-bottom: 1px solid var(--border); font-weight: 600; }
+  td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .badge-success { background: rgba(46,204,113,0.15); color: #2ecc71; }
+  .badge-danger { background: rgba(231,76,60,0.15); color: #e74c3c; }
+  .badge-warning { background: rgba(243,156,18,0.15); color: #f39c12; }
+  .badge-info { background: rgba(52,152,219,0.15); color: #3498db; }
+  .badge-gray { background: rgba(255,255,255,0.1); color: var(--text2); }
+  
+  /* Forms */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+  input, select, textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; color: var(--text); font-size: 13px; outline: none; transition: border-color 0.15s; font-family: inherit; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  select option { background: var(--surface2); }
+  textarea { resize: vertical; min-height: 80px; }
+  
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; width: 520px; max-height: 85vh; overflow-y: auto; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-title { font-size: 16px; font-weight: 600; color: white; }
+  .modal-close { width: 28px; height: 28px; border-radius: 6px; background: rgba(255,255,255,0.06); border: none; color: var(--text2); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .modal-close:hover { background: rgba(255,255,255,0.12); color: white; }
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+  
+  /* Avatar */
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: white; flex-shrink: 0; }
+  .avatar-sm { width: 26px; height: 26px; font-size: 10px; }
+  
+  /* Search */
+  .search-box { position: relative; }
+  .search-box input { padding-left: 34px; }
+  .search-box i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text2); font-size: 15px; pointer-events: none; }
+  
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab { padding: 8px 16px; font-size: 13px; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  
+  /* Alert */
+  .alert { padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .alert-info { background: rgba(52,152,219,0.1); border: 1px solid rgba(52,152,219,0.25); color: #3498db; }
+  .alert-warning { background: rgba(243,156,18,0.1); border: 1px solid rgba(243,156,18,0.25); color: #f39c12; }
+  
+  /* Progress */
+  .progress { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 3px; transition: width 0.3s; }
+  
+  /* Upload area */
+  .upload-area { border: 2px dashed var(--border); border-radius: var(--radius-lg); padding: 30px; text-align: center; cursor: pointer; transition: all 0.15s; }
+  .upload-area:hover, .upload-area.drag-over { border-color: var(--accent); background: rgba(233,69,96,0.05); }
+  .upload-area i { font-size: 36px; color: var(--text2); margin-bottom: 10px; display: block; }
+  .upload-title { font-size: 14px; color: var(--text); margin-bottom: 4px; }
+  .upload-sub { font-size: 12px; color: var(--text2); }
+  
+  /* Print */
+  @media print { .sidebar, .topbar, .no-print { display: none !important; } .content { padding: 0 !important; } .print-report { color: black !important; background: white !important; } }
+  
+  /* Hidden */
+  .hidden { display: none !important; }
+  
+  /* Notification */
+  .notification { position: fixed; bottom: 20px; right: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px 16px; font-size: 13px; z-index: 2000; display: flex; align-items: center; gap: 10px; max-width: 320px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); animation: slideUp 0.2s ease; }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .notification.success { border-left: 3px solid var(--success); }
+  .notification.error { border-left: 3px solid var(--danger); }
+  
+  .empty-state { text-align: center; padding: 40px; color: var(--text2); }
+  .empty-state i { font-size: 40px; display: block; margin-bottom: 10px; opacity: 0.4; }
+  .empty-state p { font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="ti ti-school"></i></div>
+        <div>
+          <div class="logo-text">GestAbs</div>
+          <div class="logo-sub">Département</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-label">Tableau de bord</div>
+        <div class="nav-item active" onclick="navigate('dashboard')"><i class="ti ti-layout-dashboard"></i> Vue d'ensemble</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Scolarité</div>
+        <div class="nav-item" onclick="navigate('groupes')"><i class="ti ti-users-group"></i> Groupes</div>
+        <div class="nav-item" onclick="navigate('etudiants')"><i class="ti ti-user-circle"></i> Étudiants</div>
+        <div class="nav-item" onclick="navigate('enseignants')"><i class="ti ti-chalkboard"></i> Enseignants</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Cours & Absences</div>
+        <div class="nav-item" onclick="navigate('cours')"><i class="ti ti-book"></i> Cours</div>
+        <div class="nav-item" onclick="navigate('absences')"><i class="ti ti-calendar-off"></i> Absences</div>
+        <div class="nav-item" onclick="navigate('import')"><i class="ti ti-upload"></i> Import fichier</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Rapports</div>
+        <div class="nav-item" onclick="navigate('rapport-cours')"><i class="ti ti-file-description"></i> Par cours</div>
+        <div class="nav-item" onclick="navigate('rapport-etudiant')"><i class="ti ti-file-analytics"></i> Par étudiant</div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="page-title">Tableau de bord</span>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<!-- Modal container -->
+<div id="modal-container"></div>
+<div id="notification-container"></div>
+
+<script>
+// ============================================================
+// BASE DE DONNÉES EN MÉMOIRE
+// ============================================================
+const db = {
+  groupes: [
+    { id: 1, nom: "BUT Info 1ère année" },
+    { id: 2, nom: "BUT Info 2ème année" },
+    { id: 3, nom: "BUT Info 3ème année" },
+    { id: 4, nom: "LP DevWeb" }
+  ],
+  etudiants: [
+    { id: 1, nom: "Martin", prenom: "Lucas", email: "lucas.martin@univ.fr", groupeId: 1 },
+    { id: 2, nom: "Bernard", prenom: "Emma", email: "emma.bernard@univ.fr", groupeId: 1 },
+    { id: 3, nom: "Dubois", prenom: "Nathan", email: "nathan.dubois@univ.fr", groupeId: 1 },
+    { id: 4, nom: "Thomas", prenom: "Léa", email: "lea.thomas@univ.fr", groupeId: 1 },
+    { id: 5, nom: "Robert", prenom: "Hugo", email: "hugo.robert@univ.fr", groupeId: 2 },
+    { id: 6, nom: "Petit", prenom: "Camille", email: "camille.petit@univ.fr", groupeId: 2 },
+    { id: 7, nom: "Moreau", prenom: "Théo", email: "theo.moreau@univ.fr", groupeId: 2 },
+    { id: 8, nom: "Laurent", prenom: "Inès", email: "ines.laurent@univ.fr", groupeId: 3 },
+    { id: 9, nom: "Simon", prenom: "Tom", email: "tom.simon@univ.fr", groupeId: 3 },
+    { id: 10, nom: "Michel", prenom: "Jade", email: "jade.michel@univ.fr", groupeId: 4 },
+    { id: 11, nom: "Garcia", prenom: "Romain", email: "romain.garcia@univ.fr", groupeId: 4 },
+    { id: 12, nom: "David", prenom: "Sarah", email: "sarah.david@univ.fr", groupeId: 1 }
+  ],
+  enseignants: [
+    { id: 1, nom: "Dupont", prenom: "Pierre", email: "p.dupont@univ.fr" },
+    { id: 2, nom: "Leclerc", prenom: "Marie", email: "m.leclerc@univ.fr" },
+    { id: 3, nom: "Bonnet", prenom: "Jean", email: "j.bonnet@univ.fr" },
+    { id: 4, nom: "Fontaine", prenom: "Sophie", email: "s.fontaine@univ.fr" },
+    { id: 5, nom: "Rousseau", prenom: "Marc", email: "m.rousseau@univ.fr" }
+  ],
+  cours: [
+    { id: 1, titre: "Algorithmique avancée", date: "2024-01-15", enseignantId: 1, duree: 2, groupeId: 1 },
+    { id: 2, titre: "Bases de données relationnelles", date: "2024-01-16", enseignantId: 2, duree: 3, groupeId: 1 },
+    { id: 3, titre: "Développement Web", date: "2024-01-17", enseignantId: 3, duree: 2, groupeId: 2 },
+    { id: 4, titre: "Réseaux informatiques", date: "2024-01-18", enseignantId: 4, duree: 2, groupeId: 2 },
+    { id: 5, titre: "Projet tutoré", date: "2024-01-19", enseignantId: 1, duree: 4, groupeId: 3 },
+    { id: 6, titre: "JavaScript avancé", date: "2024-01-22", enseignantId: 5, duree: 3, groupeId: 4 }
+  ],
+  absences: [
+    { id: 1, etudiantId: 1, coursId: 1, justifie: false, justification: "" },
+    { id: 2, etudiantId: 3, coursId: 1, justifie: true, justification: "Certificat médical du 15/01/2024" },
+    { id: 3, etudiantId: 2, coursId: 2, justifie: false, justification: "" },
+    { id: 4, etudiantId: 5, coursId: 3, justifie: true, justification: "Convocation administrative" },
+    { id: 5, etudiantId: 6, coursId: 3, justifie: false, justification: "" },
+    { id: 6, etudiantId: 8, coursId: 5, justifie: false, justification: "" },
+    { id: 7, etudiantId: 4, coursId: 2, justifie: false, justification: "" },
+    { id: 8, etudiantId: 10, coursId: 6, justifie: true, justification: "Maladie - arrêt de travail" }
+  ],
+  _nextId: { groupes: 5, etudiants: 13, enseignants: 6, cours: 7, absences: 9 }
+};
+
+// Helpers
+const getById = (table, id) => db[table].find(x => x.id == id);
+const getGroupeNom = id => getById('groupes', id)?.nom || '—';
+const getEnseignantNom = id => { const e = getById('enseignants', id); return e ? `${e.prenom} ${e.nom}` : '—'; };
+const getEtudiantNom = id => { const e = getById('etudiants', id); return e ? `${e.prenom} ${e.nom}` : '—'; };
+const getCoursTitle = id => getById('cours', id)?.titre || '—';
+const initials = (p, n) => ((p||'')[0]||'') + ((n||'')[0]||'');
+const avatarColor = (id) => ['#e94560','#0f3460','#533483','#e94560','#2ecc71','#3498db'][id % 6];
+const formatDate = d => d ? new Date(d).toLocaleDateString('fr-FR') : '—';
+
+let currentPage = 'dashboard';
+let editingId = null;
+
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => {
+    if(el.getAttribute('onclick') === `navigate('${page}')`) el.classList.add('active');
+  });
+  render();
+}
+
+function render() {
+  const titles = {
+    dashboard: 'Tableau de bord',
+    groupes: 'Gestion des groupes',
+    etudiants: 'Gestion des étudiants',
+    enseignants: 'Gestion des enseignants',
+    cours: 'Gestion des cours',
+    absences: 'Saisie des absences',
+    import: 'Import par fichier',
+    'rapport-cours': 'Rapport par cours',
+    'rapport-etudiant': 'Rapport par étudiant'
+  };
+  document.getElementById('page-title').textContent = titles[currentPage] || '';
+  const actions = document.getElementById('topbar-actions');
+  actions.innerHTML = '';
+  
+  switch(currentPage) {
+    case 'dashboard': renderDashboard(); break;
+    case 'groupes': renderGroupes(); break;
+    case 'etudiants': renderEtudiants(); break;
+    case 'enseignants': renderEnseignants(); break;
+    case 'cours': renderCours(); break;
+    case 'absences': renderAbsences(); break;
+    case 'import': renderImport(); break;
+    case 'rapport-cours': renderRapportCours(); break;
+    case 'rapport-etudiant': renderRapportEtudiant(); break;
+  }
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const totalAbs = db.absences.length;
+  const justifiees = db.absences.filter(a => a.justifie).length;
+  const nonJust = totalAbs - justifiees;
+  
+  document.getElementById('content').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(52,152,219,0.15); color:#3498db"><i class="ti ti-users-group"></i></div>
+        <div class="stat-value">${db.groupes.length}</div>
+        <div class="stat-label">Groupes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(46,204,113,0.15); color:#2ecc71"><i class="ti ti-user-circle"></i></div>
+        <div class="stat-value">${db.etudiants.length}</div>
+        <div class="stat-label">Étudiants</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(233,69,96,0.15); color:#e94560"><i class="ti ti-book"></i></div>
+        <div class="stat-value">${db.cours.length}</div>
+        <div class="stat-label">Cours planifiés</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(243,156,18,0.15); color:#f39c12"><i class="ti ti-calendar-off"></i></div>
+        <div class="stat-value">${totalAbs}</div>
+        <div class="stat-label">Absences totales</div>
+      </div>
+    </div>
+    
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Absences récentes</span></div>
+        <table>
+          <thead><tr><th>Étudiant</th><th>Cours</th><th>Statut</th></tr></thead>
+          <tbody>
+            ${db.absences.slice(-5).reverse().map(a => `
+              <tr>
+                <td>${getEtudiantNom(a.etudiantId)}</td>
+                <td style="color:var(--text2);font-size:12px">${getCoursTitle(a.coursId)}</td>
+                <td><span class="badge badge-${a.justifie ? 'success' : 'danger'}">${a.justifie ? '✓ Justifiée' : '✗ Non just.'}</span></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="card">
+        <div class="card-header"><span class="card-title">Statistiques absences</span></div>
+        <div style="margin-bottom:16px">
+          <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px">
+            <span style="color:var(--success)">Justifiées</span>
+            <span>${justifiees} (${totalAbs ? Math.round(justifiees/totalAbs*100) : 0}%)</span>
+          </div>
+          <div class="progress"><div class="progress-bar" style="width:${totalAbs ? justifiees/totalAbs*100 : 0}%; background:var(--success)"></div></div>
+        </div>
+        <div style="margin-bottom:16px">
+          <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px">
+            <span style="color:var(--danger)">Non justifiées</span>
+            <span>${nonJust} (${totalAbs ? Math.round(nonJust/totalAbs*100) : 0}%)</span>
+          </div>
+          <div class="progress"><div class="progress-bar" style="width:${totalAbs ? nonJust/totalAbs*100 : 0}%; background:var(--danger)"></div></div>
+        </div>
+        <div style="margin-top:20px">
+          <div style="font-size:12px; color:var(--text2); margin-bottom:10px">Absences par groupe</div>
+          ${db.groupes.map(g => {
+            const etIds = db.etudiants.filter(e => e.groupeId === g.id).map(e => e.id);
+            const coursIds = db.cours.filter(c => c.groupeId === g.id).map(c => c.id);
+            const count = db.absences.filter(a => etIds.includes(a.etudiantId) || coursIds.includes(a.coursId)).length;
+            return `<div style="display:flex; justify-content:space-between; font-size:12px; padding:4px 0; border-bottom:1px solid var(--border)">
+              <span style="color:var(--text2)">${g.nom}</span>
+              <span class="badge badge-gray">${count}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    
+    <div class="card" style="margin-top:0">
+      <div class="card-header"><span class="card-title">Prochains cours</span></div>
+      <table>
+        <thead><tr><th>Cours</th><th>Date</th><th>Enseignant</th><th>Groupe</th><th>Durée</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${db.cours.map(c => `
+            <tr>
+              <td style="font-weight:500;color:white">${c.titre}</td>
+              <td>${formatDate(c.date)}</td>
+              <td>${getEnseignantNom(c.enseignantId)}</td>
+              <td><span class="badge badge-info">${getGroupeNom(c.groupeId)}</span></td>
+              <td>${c.duree}h</td>
+              <td><button class="btn btn-sm btn-secondary" onclick="navigate('absences'); window._selectedCours=${c.id}; setTimeout(()=>{const s=document.getElementById('filter-cours'); if(s){s.value='${c.id}'; filterAbsences();}}, 200)"><i class="ti ti-calendar-off"></i> Absences</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ============================================================
+// GROUPES CRUD
+// ============================================================
+function renderGroupes() {
+  document.getElementById('topbar-actions').innerHTML = `<button class="btn btn-primary" onclick="openModalGroupe()"><i class="ti ti-plus"></i> Nouveau groupe</button>`;
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">${db.groupes.length} groupe(s)</span>
+        <div class="search-box"><i class="ti ti-search"></i><input type="text" placeholder="Rechercher..." oninput="filterTable(this, 'table-groupes')" style="width:200px"></div>
+      </div>
+      <table id="table-groupes">
+        <thead><tr><th>#</th><th>Nom du groupe</th><th>Nb. étudiants</th><th>Nb. cours</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${db.groupes.map(g => {
+            const nbEt = db.etudiants.filter(e => e.groupeId === g.id).length;
+            const nbC = db.cours.filter(c => c.groupeId === g.id).length;
+            return `<tr>
+              <td style="color:var(--text2)">#${g.id}</td>
+              <td style="font-weight:500;color:white"><i class="ti ti-users-group" style="margin-right:8px;color:var(--accent)"></i>${g.nom}</td>
+              <td><span class="badge badge-info">${nbEt} étudiant(s)</span></td>
+              <td><span class="badge badge-gray">${nbC} cours</span></td>
+              <td style="display:flex;gap:6px">
+                <button class="btn btn-sm btn-secondary" onclick="openModalGroupe(${g.id})"><i class="ti ti-edit"></i></button>
+                <button class="btn btn-sm btn-danger" onclick="deleteItem('groupes', ${g.id})"><i class="ti ti-trash"></i></button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function openModalGroupe(id) {
+  const g = id ? getById('groupes', id) : null;
+  showModal(id ? 'Modifier le groupe' : 'Nouveau groupe', `
+    <div class="form-group">
+      <label>Nom du groupe *</label>
+      <input type="text" id="f-nom" value="${g ? g.nom : ''}" placeholder="Ex: BUT Informatique 1A">
+    </div>
+  `, () => {
+    const nom = document.getElementById('f-nom').value.trim();
+    if(!nom) { notify('Le nom est obligatoire', 'error'); return false; }
+    if(id) { const x = getById('groupes', id); x.nom = nom; }
+    else { db.groupes.push({ id: db._nextId.groupes++, nom }); }
+    closeModal(); notify('Groupe enregistré avec succès'); renderGroupes();
+  });
+}
+
+// ============================================================
+// ÉTUDIANTS CRUD
+// ============================================================
+function renderEtudiants() {
+  document.getElementById('topbar-actions').innerHTML = `<button class="btn btn-primary" onclick="openModalEtudiant()"><i class="ti ti-plus"></i> Nouvel étudiant</button>`;
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">${db.etudiants.length} étudiant(s)</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select onchange="filterEtudiantsGroupe(this.value)" style="width:200px">
+            <option value="">Tous les groupes</option>
+            ${db.groupes.map(g => `<option value="${g.id}">${g.nom}</option>`).join('')}
+          </select>
+          <div class="search-box"><i class="ti ti-search"></i><input type="text" placeholder="Rechercher..." oninput="filterTable(this, 'table-etudiants')" style="width:180px"></div>
+        </div>
+      </div>
+      <table id="table-etudiants">
+        <thead><tr><th>Étudiant</th><th>Email</th><th>Groupe</th><th>Absences</th><th>Actions</th></tr></thead>
+        <tbody id="tbody-etudiants">
+          ${renderEtudiantsRows(db.etudiants)}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderEtudiantsRows(list) {
+  return list.map(e => {
+    const abs = db.absences.filter(a => a.etudiantId === e.id);
+    const nonJust = abs.filter(a => !a.justifie).length;
+    return `<tr data-groupe="${e.groupeId}">
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:${avatarColor(e.id)}">${initials(e.prenom, e.nom)}</div>
+          <div>
+            <div style="font-weight:500;color:white">${e.prenom} ${e.nom}</div>
+            <div style="font-size:11px;color:var(--text2)">#${e.id}</div>
+          </div>
+        </div>
+      </td>
+      <td style="color:var(--text2);font-size:12px">${e.email}</td>
+      <td><span class="badge badge-info">${getGroupeNom(e.groupeId)}</span></td>
+      <td>
+        <span class="badge badge-${nonJust > 0 ? 'danger' : 'success'}">${abs.length} abs. (${nonJust} NJ)</span>
+      </td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-sm btn-secondary" onclick="openModalEtudiant(${e.id})"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-sm btn-info" onclick="navigate('rapport-etudiant'); setTimeout(()=>{ const s=document.getElementById('sel-etudiant'); if(s){s.value='${e.id}'; genererRapportEtudiant();}}, 200)"><i class="ti ti-file-analytics"></i></button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('etudiants', ${e.id})"><i class="ti ti-trash"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterEtudiantsGroupe(gid) {
+  const rows = document.querySelectorAll('#tbody-etudiants tr');
+  rows.forEach(r => r.style.display = (!gid || r.dataset.groupe == gid) ? '' : 'none');
+}
+
+function openModalEtudiant(id) {
+  const e = id ? getById('etudiants', id) : null;
+  showModal(id ? 'Modifier l\'étudiant' : 'Nouvel étudiant', `
+    <div class="form-grid">
+      <div class="form-group"><label>Prénom *</label><input type="text" id="f-prenom" value="${e ? e.prenom : ''}"></div>
+      <div class="form-group"><label>Nom *</label><input type="text" id="f-nom" value="${e ? e.nom : ''}"></div>
+      <div class="form-group full"><label>Email *</label><input type="email" id="f-email" value="${e ? e.email : ''}"></div>
+      <div class="form-group full">
+        <label>Groupe *</label>
+        <select id="f-groupe">
+          ${db.groupes.map(g => `<option value="${g.id}" ${e && e.groupeId == g.id ? 'selected' : ''}>${g.nom}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+  `, () => {
+    const prenom = document.getElementById('f-prenom').value.trim();
+    const nom = document.getElementById('f-nom').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    const groupeId = parseInt(document.getElementById('f-groupe').value);
+    if(!prenom || !nom || !email) { notify('Tous les champs sont obligatoires', 'error'); return false; }
+    if(id) { const x = getById('etudiants', id); Object.assign(x, {prenom, nom, email, groupeId}); }
+    else { db.etudiants.push({ id: db._nextId.etudiants++, prenom, nom, email, groupeId }); }
+    closeModal(); notify('Étudiant enregistré'); renderEtudiants();
+  });
+}
+
+// ============================================================
+// ENSEIGNANTS CRUD
+// ============================================================
+function renderEnseignants() {
+  document.getElementById('topbar-actions').innerHTML = `<button class="btn btn-primary" onclick="openModalEnseignant()"><i class="ti ti-plus"></i> Nouvel enseignant</button>`;
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">${db.enseignants.length} enseignant(s)</span>
+        <div class="search-box"><i class="ti ti-search"></i><input type="text" placeholder="Rechercher..." oninput="filterTable(this, 'table-ens')" style="width:200px"></div>
+      </div>
+      <table id="table-ens">
+        <thead><tr><th>Enseignant</th><th>Email</th><th>Cours dispensés</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${db.enseignants.map(e => {
+            const nbCours = db.cours.filter(c => c.enseignantId === e.id).length;
+            return `<tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="avatar" style="background:var(--accent2)">${initials(e.prenom, e.nom)}</div>
+                  <div><div style="font-weight:500;color:white">${e.prenom} ${e.nom}</div><div style="font-size:11px;color:var(--text2)">Enseignant</div></div>
+                </div>
+              </td>
+              <td style="color:var(--text2);font-size:12px">${e.email}</td>
+              <td><span class="badge badge-info">${nbCours} cours</span></td>
+              <td style="display:flex;gap:6px">
+                <button class="btn btn-sm btn-secondary" onclick="openModalEnseignant(${e.id})"><i class="ti ti-edit"></i></button>
+                <button class="btn btn-sm btn-danger" onclick="deleteItem('enseignants', ${e.id})"><i class="ti ti-trash"></i></button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function openModalEnseignant(id) {
+  const e = id ? getById('enseignants', id) : null;
+  showModal(id ? 'Modifier l\'enseignant' : 'Nouvel enseignant', `
+    <div class="form-grid">
+      <div class="form-group"><label>Prénom *</label><input type="text" id="f-prenom" value="${e ? e.prenom : ''}"></div>
+      <div class="form-group"><label>Nom *</label><input type="text" id="f-nom" value="${e ? e.nom : ''}"></div>
+      <div class="form-group full"><label>Email *</label><input type="email" id="f-email" value="${e ? e.email : ''}"></div>
+    </div>
+  `, () => {
+    const prenom = document.getElementById('f-prenom').value.trim();
+    const nom = document.getElementById('f-nom').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    if(!prenom || !nom || !email) { notify('Tous les champs sont obligatoires', 'error'); return false; }
+    if(id) { const x = getById('enseignants', id); Object.assign(x, {prenom, nom, email}); }
+    else { db.enseignants.push({ id: db._nextId.enseignants++, prenom, nom, email }); }
+    closeModal(); notify('Enseignant enregistré'); renderEnseignants();
+  });
+}
+
+// ============================================================
+// COURS CRUD
+// ============================================================
+function renderCours() {
+  document.getElementById('topbar-actions').innerHTML = `<button class="btn btn-primary" onclick="openModalCours()"><i class="ti ti-plus"></i> Nouveau cours</button>`;
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">${db.cours.length} cours</span>
+        <div class="search-box"><i class="ti ti-search"></i><input type="text" placeholder="Rechercher..." oninput="filterTable(this, 'table-cours')" style="width:200px"></div>
+      </div>
+      <table id="table-cours">
+        <thead><tr><th>Titre</th><th>Date</th><th>Enseignant</th><th>Groupe</th><th>Durée</th><th>Absences</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${db.cours.map(c => {
+            const nbAbs = db.absences.filter(a => a.coursId === c.id).length;
+            return `<tr>
+              <td style="font-weight:500;color:white">${c.titre}</td>
+              <td>${formatDate(c.date)}</td>
+              <td>${getEnseignantNom(c.enseignantId)}</td>
+              <td><span class="badge badge-info">${getGroupeNom(c.groupeId)}</span></td>
+              <td>${c.duree}h</td>
+              <td><span class="badge badge-${nbAbs > 0 ? 'warning' : 'success'}">${nbAbs}</span></td>
+              <td style="display:flex;gap:6px">
+                <button class="btn btn-sm btn-secondary" onclick="openModalCours(${c.id})"><i class="ti ti-edit"></i></button>
+                <button class="btn btn-sm btn-info" onclick="navigate('absences'); setTimeout(()=>{ const s=document.getElementById('filter-cours'); if(s){s.value='${c.id}'; filterAbsences();}}, 200)"><i class="ti ti-calendar-off"></i></button>
+                <button class="btn btn-sm btn-danger" onclick="deleteItem('cours', ${c.id})"><i class="ti ti-trash"></i></button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function openModalCours(id) {
+  const c = id ? getById('cours', id) : null;
+  showModal(id ? 'Modifier le cours' : 'Nouveau cours', `
+    <div class="form-group full"><label>Titre du cours *</label><input type="text" id="f-titre" value="${c ? c.titre : ''}"></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Date *</label><input type="date" id="f-date" value="${c ? c.date : ''}"></div>
+      <div class="form-group"><label>Durée (heures) *</label><input type="number" id="f-duree" min="1" max="8" value="${c ? c.duree : 2}"></div>
+      <div class="form-group">
+        <label>Enseignant *</label>
+        <select id="f-ens">
+          ${db.enseignants.map(e => `<option value="${e.id}" ${c && c.enseignantId == e.id ? 'selected' : ''}>${e.prenom} ${e.nom}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Groupe *</label>
+        <select id="f-groupe">
+          ${db.groupes.map(g => `<option value="${g.id}" ${c && c.groupeId == g.id ? 'selected' : ''}>${g.nom}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+  `, () => {
+    const titre = document.getElementById('f-titre').value.trim();
+    const date = document.getElementById('f-date').value;
+    const duree = parseInt(document.getElementById('f-duree').value);
+    const enseignantId = parseInt(document.getElementById('f-ens').value);
+    const groupeId = parseInt(document.getElementById('f-groupe').value);
+    if(!titre || !date) { notify('Le titre et la date sont obligatoires', 'error'); return false; }
+    if(id) { const x = getById('cours', id); Object.assign(x, {titre, date, duree, enseignantId, groupeId}); }
+    else { db.cours.push({ id: db._nextId.cours++, titre, date, duree, enseignantId, groupeId }); }
+    closeModal(); notify('Cours enregistré'); renderCours();
+  });
+}
+
+// ============================================================
+// ABSENCES CRUD
+// ============================================================
+let absFilter = { cours: '', etudiant: '', statut: '' };
+
+function renderAbsences() {
+  document.getElementById('topbar-actions').innerHTML = `<button class="btn btn-primary" onclick="openModalAbsence()"><i class="ti ti-plus"></i> Saisir une absence</button>`;
+  
+  document.getElementById('content').innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end">
+        <div>
+          <label>Filtrer par cours</label>
+          <select id="filter-cours" onchange="filterAbsences()">
+            <option value="">Tous les cours</option>
+            ${db.cours.map(c => `<option value="${c.id}">${c.titre} (${formatDate(c.date)})</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label>Filtrer par étudiant</label>
+          <select id="filter-etudiant" onchange="filterAbsences()">
+            <option value="">Tous les étudiants</option>
+            ${db.etudiants.map(e => `<option value="${e.id}">${e.prenom} ${e.nom}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label>Statut</label>
+          <select id="filter-statut" onchange="filterAbsences()">
+            <option value="">Tous</option>
+            <option value="nj">Non justifiées</option>
+            <option value="j">Justifiées</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary" onclick="resetFilters()"><i class="ti ti-x"></i> Reset</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title" id="abs-count">${db.absences.length} absence(s)</span>
+      </div>
+      <table>
+        <thead><tr><th>Étudiant</th><th>Cours</th><th>Date</th><th>Groupe</th><th>Statut</th><th>Justification</th><th>Actions</th></tr></thead>
+        <tbody id="tbody-absences">
+          ${renderAbsencesRows(db.absences)}
+        </tbody>
+      </table>
+    </div>
+  `;
+  
+  if(window._selectedCours) {
+    const s = document.getElementById('filter-cours');
+    if(s) { s.value = window._selectedCours; filterAbsences(); }
+    window._selectedCours = null;
+  }
+}
+
+function renderAbsencesRows(list) {
+  if(!list.length) return `<tr><td colspan="7"><div class="empty-state"><i class="ti ti-check"></i><p>Aucune absence pour ces critères</p></div></td></tr>`;
+  return list.map(a => {
+    const cours = getById('cours', a.coursId);
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="avatar avatar-sm" style="background:${avatarColor(a.etudiantId)}">${initials(...(getEtudiantNom(a.etudiantId).split(' ')))}</div>
+          ${getEtudiantNom(a.etudiantId)}
+        </div>
+      </td>
+      <td style="color:white;font-weight:500">${getCoursTitle(a.coursId)}</td>
+      <td style="color:var(--text2)">${cours ? formatDate(cours.date) : '—'}</td>
+      <td>${cours ? `<span class="badge badge-info">${getGroupeNom(cours.groupeId)}</span>` : '—'}</td>
+      <td><span class="badge badge-${a.justifie ? 'success' : 'danger'}">${a.justifie ? '✓ Justifiée' : '✗ Non just.'}</span></td>
+      <td style="font-size:12px;color:var(--text2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.justification || '—'}</td>
+      <td style="display:flex;gap:4px">
+        <button class="btn btn-sm btn-secondary" onclick="openModalAbsence(${a.id})" title="Modifier"><i class="ti ti-edit"></i></button>
+        ${!a.justifie ? `<button class="btn btn-sm btn-success" onclick="validerAbsence(${a.id})" title="Valider justificatif"><i class="ti ti-check"></i></button>` : ''}
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('absences', ${a.id})" title="Supprimer"><i class="ti ti-trash"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterAbsences() {
+  const coursId = document.getElementById('filter-cours')?.value;
+  const etudiantId = document.getElementById('filter-etudiant')?.value;
+  const statut = document.getElementById('filter-statut')?.value;
+  let list = [...db.absences];
+  if(coursId) list = list.filter(a => a.coursId == coursId);
+  if(etudiantId) list = list.filter(a => a.etudiantId == etudiantId);
+  if(statut === 'j') list = list.filter(a => a.justifie);
+  if(statut === 'nj') list = list.filter(a => !a.justifie);
+  const el = document.getElementById('tbody-absences');
+  if(el) el.innerHTML = renderAbsencesRows(list);
+  const cnt = document.getElementById('abs-count');
+  if(cnt) cnt.textContent = `${list.length} absence(s)`;
+}
+
+function resetFilters() {
+  ['filter-cours','filter-etudiant','filter-statut'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  filterAbsences();
+}
+
+function openModalAbsence(id) {
+  const a = id ? getById('absences', id) : null;
+  showModal(id ? 'Modifier l\'absence' : 'Saisir une absence', `
+    <div class="form-group">
+      <label>Cours *</label>
+      <select id="f-cours" onchange="updateEtudiantSelect()">
+        <option value="">Sélectionner un cours...</option>
+        ${db.cours.map(c => `<option value="${c.id}" ${a && a.coursId == c.id ? 'selected' : ''}>${c.titre} — ${formatDate(c.date)} (${getGroupeNom(c.groupeId)})</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Étudiant *</label>
+      <select id="f-etudiant">
+        <option value="">Sélectionner d'abord un cours...</option>
+        ${a ? db.etudiants.filter(e => { const c = getById('cours', a.coursId); return c && e.groupeId === c.groupeId; }).map(e => `<option value="${e.id}" ${e.id == a.etudiantId ? 'selected' : ''}>${e.prenom} ${e.nom}</option>`).join('') : ''}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Statut</label>
+      <select id="f-justifie">
+        <option value="0" ${a && !a.justifie ? 'selected' : ''}>Non justifiée</option>
+        <option value="1" ${a && a.justifie ? 'selected' : ''}>Justifiée</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Justification / Motif</label>
+      <textarea id="f-justification" placeholder="Saisir la justification ou le motif de l'absence...">${a ? a.justification : ''}</textarea>
+    </div>
+  `, () => {
+    const coursId = parseInt(document.getElementById('f-cours').value);
+    const etudiantId = parseInt(document.getElementById('f-etudiant').value);
+    const justifie = document.getElementById('f-justifie').value === '1';
+    const justification = document.getElementById('f-justification').value.trim();
+    if(!coursId || !etudiantId) { notify('Cours et étudiant obligatoires', 'error'); return false; }
+    if(!id && db.absences.find(x => x.coursId === coursId && x.etudiantId === etudiantId)) { notify('Cette absence existe déjà', 'error'); return false; }
+    if(id) { const x = getById('absences', id); Object.assign(x, {coursId, etudiantId, justifie, justification}); }
+    else { db.absences.push({ id: db._nextId.absences++, coursId, etudiantId, justifie, justification }); }
+    closeModal(); notify('Absence enregistrée'); renderAbsences();
+  });
+  if(a) setTimeout(updateEtudiantSelect, 100);
+}
+
+function updateEtudiantSelect() {
+  const coursId = parseInt(document.getElementById('f-cours')?.value);
+  const sel = document.getElementById('f-etudiant');
+  if(!sel) return;
+  if(!coursId) { sel.innerHTML = '<option value="">Sélectionner d\'abord un cours...</option>'; return; }
+  const cours = getById('cours', coursId);
+  if(!cours) return;
+  const etudiants = db.etudiants.filter(e => e.groupeId === cours.groupeId);
+  sel.innerHTML = '<option value="">Sélectionner un étudiant...</option>' + etudiants.map(e => `<option value="${e.id}">${e.prenom} ${e.nom}</option>`).join('');
+}
+
+function validerAbsence(id) {
+  const a = getById('absences', id);
+  showModal('Valider le justificatif', `
+    <div class="alert alert-info"><i class="ti ti-info-circle"></i> Validez l'absence de <strong>${getEtudiantNom(a.etudiantId)}</strong> pour le cours <strong>${getCoursTitle(a.coursId)}</strong></div>
+    <div class="form-group">
+      <label>Justification *</label>
+      <textarea id="f-justification" placeholder="Saisir le motif ou la référence du justificatif...">${a.justification}</textarea>
+    </div>
+  `, () => {
+    const justification = document.getElementById('f-justification').value.trim();
+    if(!justification) { notify('La justification est obligatoire', 'error'); return false; }
+    a.justifie = true;
+    a.justification = justification;
+    closeModal(); notify('Absence validée avec justificatif ✓'); filterAbsences();
+  });
+}
+
+// ============================================================
+// IMPORT PAR FICHIER
+// ============================================================
+function renderImport() {
+  document.getElementById('content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Importer des absences</span></div>
+          <div class="alert alert-info"><i class="ti ti-info-circle"></i> Sélectionnez d'abord le cours concerné par l'import.</div>
+          <div class="form-group">
+            <label>Cours cible *</label>
+            <select id="import-cours">
+              <option value="">Sélectionner un cours...</option>
+              ${db.cours.map(c => `<option value="${c.id}">${c.titre} — ${formatDate(c.date)} (${getGroupeNom(c.groupeId)})</option>`).join('')}
+            </select>
+          </div>
+          <div class="upload-area" onclick="document.getElementById('file-input').click()" id="drop-zone">
+            <i class="ti ti-upload"></i>
+            <div class="upload-title">Cliquez ou glissez votre fichier CSV ici</div>
+            <div class="upload-sub">Fichier CSV uniquement (.csv)</div>
+          </div>
+          <input type="file" id="file-input" accept=".csv,.txt" style="display:none" onchange="handleFile(this)">
+          <div id="import-preview" style="margin-top:12px"></div>
+        </div>
+      </div>
+      
+      <div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-help-circle" style="margin-right:6px;color:var(--accent)"></i>Format du fichier attendu</span></div>
+          <div class="alert alert-warning"><i class="ti ti-alert-triangle"></i> Le fichier CSV doit respecter strictement ce format.</div>
+          <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;font-family:monospace;font-size:12px;color:var(--text);margin-bottom:12px;line-height:1.8">
+            <span style="color:#3498db">email_etudiant</span>,<span style="color:#2ecc71">justifie</span>,<span style="color:#f39c12">justification</span><br>
+            lucas.martin@univ.fr,0,<br>
+            emma.bernard@univ.fr,1,Certificat médical<br>
+            nathan.dubois@univ.fr,0,
+          </div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.8">
+            <p style="margin-bottom:8px"><strong style="color:white">Colonnes (séparateur : virgule) :</strong></p>
+            <p><span style="color:#3498db">email_etudiant</span> — email de l'étudiant absent (obligatoire)</p>
+            <p><span style="color:#2ecc71">justifie</span> — 0 = non justifiée, 1 = justifiée (obligatoire)</p>
+            <p><span style="color:#f39c12">justification</span> — motif ou référence du justificatif (optionnel)</p>
+            <p style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">La 1ère ligne est l'en-tête (ignorée).<br>Un email non reconnu sera ignoré.<br>Les doublons sont ignorés.</p>
+          </div>
+          <button class="btn btn-secondary" style="width:100%;margin-top:12px" onclick="downloadTemplate()"><i class="ti ti-download"></i> Télécharger le modèle CSV</button>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  const dz = document.getElementById('drop-zone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag-over'); const f = e.dataTransfer.files[0]; if(f) processCSV(f); });
+}
+
+function handleFile(input) {
+  if(input.files[0]) processCSV(input.files[0]);
+}
+
+function processCSV(file) {
+  const coursId = parseInt(document.getElementById('import-cours')?.value);
+  if(!coursId) { notify('Sélectionnez d\'abord un cours', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.trim().split('\n').slice(1);
+    const results = { added: 0, skipped: 0, errors: [] };
+    const cours = getById('cours', coursId);
+    lines.forEach((line, idx) => {
+      const parts = line.split(',');
+      if(parts.length < 2) { results.errors.push(`Ligne ${idx+2}: format invalide`); return; }
+      const email = parts[0].trim();
+      const justifie = parts[1].trim() === '1';
+      const justification = (parts[2] || '').trim();
+      const etudiant = db.etudiants.find(e => e.email === email && e.groupeId === cours.groupeId);
+      if(!etudiant) { results.errors.push(`Ligne ${idx+2}: email inconnu "${email}"`); return; }
+      if(db.absences.find(a => a.coursId === coursId && a.etudiantId === etudiant.id)) { results.skipped++; return; }
+      db.absences.push({ id: db._nextId.absences++, coursId, etudiantId: etudiant.id, justifie, justification });
+      results.added++;
+    });
+    const prev = document.getElementById('import-preview');
+    prev.innerHTML = `
+      <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;margin-top:8px">
+        <div style="font-size:13px;font-weight:600;color:white;margin-bottom:8px">Résultat de l'import</div>
+        <div style="display:flex;gap:12px;margin-bottom:8px">
+          <span class="badge badge-success"><i class="ti ti-check"></i> ${results.added} importée(s)</span>
+          <span class="badge badge-warning"><i class="ti ti-skip-forward"></i> ${results.skipped} ignorée(s)</span>
+          ${results.errors.length ? `<span class="badge badge-danger"><i class="ti ti-x"></i> ${results.errors.length} erreur(s)</span>` : ''}
+        </div>
+        ${results.errors.length ? `<div style="font-size:11px;color:var(--danger)">${results.errors.join('<br>')}</div>` : ''}
+      </div>
+    `;
+    notify(`Import terminé : ${results.added} absence(s) ajoutée(s)`);
+  };
+  reader.readAsText(file);
+}
+
+function downloadTemplate() {
+  const content = "email_etudiant,justifie,justification\nlucas.martin@univ.fr,0,\nemma.bernard@univ.fr,1,Certificat médical du 15/01/2024\n";
+  const blob = new Blob([content], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'modele_absences.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// RAPPORT PAR COURS
+// ============================================================
+function renderRapportCours() {
+  document.getElementById('content').innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end">
+        <div>
+          <label>Sélectionner un cours</label>
+          <select id="sel-cours" onchange="genererRapportCours()">
+            <option value="">Choisir un cours...</option>
+            ${db.cours.map(c => `<option value="${c.id}">${c.titre} — ${formatDate(c.date)} — ${getGroupeNom(c.groupeId)}</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn btn-secondary" onclick="imprimerRapport()"><i class="ti ti-printer"></i> Imprimer</button>
+      </div>
+    </div>
+    <div id="rapport-cours-content">
+      <div class="empty-state"><i class="ti ti-file-description"></i><p>Sélectionnez un cours pour générer le rapport</p></div>
+    </div>
+  `;
+}
+
+function genererRapportCours() {
+  const coursId = parseInt(document.getElementById('sel-cours')?.value);
+  const el = document.getElementById('rapport-cours-content');
+  if(!coursId) { el.innerHTML = `<div class="empty-state"><i class="ti ti-file-description"></i><p>Sélectionnez un cours pour générer le rapport</p></div>`; return; }
+  const cours = getById('cours', coursId);
+  const enseignant = getById('enseignants', cours.enseignantId);
+  const groupe = getById('groupes', cours.groupeId);
+  const absences = db.absences.filter(a => a.coursId === coursId);
+  const etudiants = db.etudiants.filter(e => e.groupeId === cours.groupeId);
+  
+  el.innerHTML = `
+    <div class="card" id="printable">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-size:18px;font-weight:700;color:white;margin-bottom:6px">${cours.titre}</div>
+          <div style="font-size:13px;color:var(--text2)"><i class="ti ti-calendar"></i> ${formatDate(cours.date)} &nbsp;|&nbsp; <i class="ti ti-clock"></i> ${cours.duree}h &nbsp;|&nbsp; <i class="ti ti-chalkboard"></i> ${enseignant ? `${enseignant.prenom} ${enseignant.nom}` : '—'} &nbsp;|&nbsp; <i class="ti ti-users-group"></i> ${groupe?.nom}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="badge badge-danger" style="font-size:14px;padding:8px 16px">${absences.length} absent(s)</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px">${etudiants.length} inscrits</div>
+        </div>
+      </div>
+      
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px">
+        <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;text-align:center">
+          <div style="font-size:24px;font-weight:700;color:white">${etudiants.length}</div>
+          <div style="font-size:12px;color:var(--text2)">Étudiants inscrits</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;text-align:center">
+          <div style="font-size:24px;font-weight:700;color:var(--danger)">${absences.length}</div>
+          <div style="font-size:12px;color:var(--text2)">Absences totales</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;text-align:center">
+          <div style="font-size:24px;font-weight:700;color:var(--success)">${absences.filter(a=>a.justifie).length}</div>
+          <div style="font-size:12px;color:var(--text2)">Justifiées</div>
+        </div>
+      </div>
+      
+      <div style="font-size:13px;font-weight:600;color:white;margin-bottom:12px">Liste des présences</div>
+      <table>
+        <thead><tr><th>N°</th><th>Étudiant</th><th>Email</th><th>Présence</th><th>Justification</th></tr></thead>
+        <tbody>
+          ${etudiants.map((e, i) => {
+            const abs = absences.find(a => a.etudiantId === e.id);
+            return `<tr>
+              <td style="color:var(--text2)">${i+1}</td>
+              <td style="font-weight:500;color:white">${e.prenom} ${e.nom}</td>
+              <td style="color:var(--text2);font-size:12px">${e.email}</td>
+              <td>${abs ? `<span class="badge badge-${abs.justifie ? 'warning' : 'danger'}">${abs.justifie ? 'Absent justifié' : 'Absent'}</span>` : '<span class="badge badge-success">Présent</span>'}</td>
+              <td style="font-size:12px;color:var(--text2)">${abs ? (abs.justification || '—') : '—'}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      
+      <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px;color:var(--text2)">
+        <span>Rapport généré le ${new Date().toLocaleDateString('fr-FR')}</span>
+        <span>Signature enseignant : ________________________________</span>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// RAPPORT PAR ÉTUDIANT
+// ============================================================
+function renderRapportEtudiant() {
+  document.getElementById('content').innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end">
+        <div>
+          <label>Sélectionner un étudiant</label>
+          <select id="sel-etudiant" onchange="genererRapportEtudiant()">
+            <option value="">Choisir un étudiant...</option>
+            ${db.etudiants.map(e => `<option value="${e.id}">${e.prenom} ${e.nom} — ${getGroupeNom(e.groupeId)}</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn btn-secondary" onclick="imprimerRapport()"><i class="ti ti-printer"></i> Imprimer</button>
+      </div>
+    </div>
+    <div id="rapport-etudiant-content">
+      <div class="empty-state"><i class="ti ti-file-analytics"></i><p>Sélectionnez un étudiant pour générer son bilan d'absences</p></div>
+    </div>
+  `;
+}
+
+function genererRapportEtudiant() {
+  const etId = parseInt(document.getElementById('sel-etudiant')?.value);
+  const el = document.getElementById('rapport-etudiant-content');
+  if(!etId) { el.innerHTML = `<div class="empty-state"><i class="ti ti-file-analytics"></i><p>Sélectionnez un étudiant pour générer son bilan</p></div>`; return; }
+  const etudiant = getById('etudiants', etId);
+  const groupe = getById('groupes', etudiant.groupeId);
+  const absences = db.absences.filter(a => a.etudiantId === etId);
+  const justifiees = absences.filter(a => a.justifie);
+  const nonJust = absences.filter(a => !a.justifie);
+  const totalH = absences.reduce((s, a) => s + (getById('cours', a.coursId)?.duree || 0), 0);
+  const justH = justifiees.reduce((s, a) => s + (getById('cours', a.coursId)?.duree || 0), 0);
+  const njH = nonJust.reduce((s, a) => s + (getById('cours', a.coursId)?.duree || 0), 0);
+  
+  el.innerHTML = `
+    <div class="card" id="printable">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+        <div class="avatar" style="width:56px;height:56px;font-size:20px;background:${avatarColor(etId)}">${initials(etudiant.prenom, etudiant.nom)}</div>
+        <div>
+          <div style="font-size:18px;font-weight:700;color:white">${etudiant.prenom} ${etudiant.nom}</div>
+          <div style="font-size:13px;color:var(--text2)"><i class="ti ti-mail"></i> ${etudiant.email} &nbsp;|&nbsp; <i class="ti ti-users-group"></i> ${groupe?.nom}</div>
+        </div>
+        <div style="margin-left:auto;text-align:right">
+          <div class="badge badge-${njH > 10 ? 'danger' : njH > 5 ? 'warning' : 'success'}" style="font-size:14px;padding:8px 16px">${njH}h non just.</div>
+        </div>
+      </div>
+      
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
+        <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;text-align:center">
+          <div style="font-size:24px;font-weight:700;color:white">${absences.length}</div>
+          <div style="font-size:12px;color:var(--text2)">Absences totales</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;text-align:center">
+          <div style="font-size:24px;font-weight:700;color:var(--success)">${justifiees.length}</div>
+          <div style="font-size:12px;color:var(--text2)">Justifiées</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;text-align:center">
+          <div style="font-size:24px;font-weight:700;color:var(--danger)">${nonJust.length}</div>
+          <div style="font-size:12px;color:var(--text2)">Non justifiées</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;text-align:center">
+          <div style="font-size:24px;font-weight:700;color:var(--warning)">${totalH}h</div>
+          <div style="font-size:12px;color:var(--text2)">Total heures abs.</div>
+        </div>
+      </div>
+      
+      <div style="margin-bottom:16px">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Ratio justifiées / non justifiées</div>
+        <div class="progress">
+          <div class="progress-bar" style="width:${absences.length ? justH/totalH*100 : 0}%; background:var(--success)"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-top:4px">
+          <span style="color:var(--success)">${justH}h justifiées</span>
+          <span style="color:var(--danger)">${njH}h non justifiées</span>
+        </div>
+      </div>
+      
+      <div style="font-size:13px;font-weight:600;color:white;margin-bottom:12px">Détail des absences</div>
+      ${absences.length === 0 ? '<div class="empty-state"><i class="ti ti-check"></i><p>Aucune absence enregistrée</p></div>' : `
+      <table>
+        <thead><tr><th>Cours</th><th>Date</th><th>Durée</th><th>Statut</th><th>Justification</th></tr></thead>
+        <tbody>
+          ${absences.map(a => {
+            const c = getById('cours', a.coursId);
+            return `<tr>
+              <td style="font-weight:500;color:white">${getCoursTitle(a.coursId)}</td>
+              <td>${c ? formatDate(c.date) : '—'}</td>
+              <td>${c ? c.duree+'h' : '—'}</td>
+              <td><span class="badge badge-${a.justifie ? 'success' : 'danger'}">${a.justifie ? 'Justifiée' : 'Non just.'}</span></td>
+              <td style="font-size:12px;color:var(--text2)">${a.justification || '—'}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      <div style="margin-top:12px;padding:10px;background:var(--surface2);border-radius:var(--radius);font-size:13px;display:flex;justify-content:space-between">
+        <span style="color:var(--text2)">Total absences</span>
+        <span style="color:white;font-weight:600">${absences.length} absence(s) — ${totalH}h dont <span style="color:var(--danger)">${njH}h non justifiées</span></span>
+      </div>`}
+      
+      <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px;color:var(--text2)">
+        <span>Bilan généré le ${new Date().toLocaleDateString('fr-FR')}</span>
+        <span>Visa responsable scolarité : ________________________________</span>
+      </div>
+    </div>
+  `;
+}
+
+function imprimerRapport() {
+  window.print();
+}
+
+// ============================================================
+// UTILITAIRES
+// ============================================================
+function deleteItem(table, id) {
+  const names = { groupes: 'ce groupe', etudiants: 'cet étudiant', enseignants: 'cet enseignant', cours: 'ce cours', absences: 'cette absence' };
+  showModal('Confirmer la suppression', `
+    <div class="alert alert-warning"><i class="ti ti-alert-triangle"></i> Êtes-vous sûr de vouloir supprimer ${names[table]} ? Cette action est irréversible.</div>
+  `, () => {
+    db[table] = db[table].filter(x => x.id != id);
+    closeModal(); notify('Élément supprimé');
+    render();
+  }, 'Supprimer', true);
+}
+
+function filterTable(input, tableId) {
+  const val = input.value.toLowerCase();
+  document.querySelectorAll(`#${tableId} tbody tr`).forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(val) ? '' : 'none';
+  });
+}
+
+// ============================================================
+// MODAL & NOTIFICATIONS
+// ============================================================
+let _modalCallback = null;
+function showModal(title, body, onConfirm, confirmLabel = 'Enregistrer', isDanger = false) {
+  _modalCallback = onConfirm;
+  document.getElementById('modal-container').innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this) closeModal()">
+      <div class="modal">
+        <div class="modal-header">
+          <span class="modal-title">${title}</span>
+          <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+        </div>
+        <div id="modal-body">${body}</div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+          <button class="btn ${isDanger ? 'btn-danger' : 'btn-primary'}" onclick="confirmModal()">${confirmLabel}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function confirmModal() {
+  if(_modalCallback && _modalCallback() !== false) {}
+}
+
+function closeModal() {
+  document.getElementById('modal-container').innerHTML = '';
+  _modalCallback = null;
+}
+
+function notify(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `notification ${type}`;
+  el.innerHTML = `<i class="ti ti-${type === 'success' ? 'check' : 'alert-circle'}"></i> ${msg}`;
+  document.getElementById('notification-container').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// Init
+render();
+</script>
+</body>
+</html>

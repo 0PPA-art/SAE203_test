@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block titre %}Étudiants{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Étudiants</h4>
+  <a href="{% url 'etudiant_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvel étudiant</a>
+</div>
+
+<div class="card p-3 mb-3">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-auto">
+      <label class="form-label small">Filtrer par groupe</label>
+      <select name="groupe" class="form-select form-select-sm">
+        <option value="">Tous les groupes</option>
+        {% for g in groupes %}
+          <option value="{{ g.id }}" {% if request.GET.groupe == g.id|stringformat:"s" %}selected{% endif %}>{{ g.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-sm btn-outline-primary">Filtrer</button>
+      <a href="{% url 'etudiant_list' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <table class="table table-hover mb-0">
+    <thead><tr><th>Étudiant</th><th>Email</th><th>Groupe</th><th>Absences</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for e in etudiants %}
+      <tr>
+        <td class="fw-semibold">{{ e.prenom }} {{ e.nom }}</td>
+        <td class="text-muted small">{{ e.email }}</td>
+        <td><span class="badge bg-info text-dark">{{ e.groupe }}</span></td>
+        <td>
+          {% with total=e.absence_set.count nj=e.absence_set.filter %}
+          <span class="badge bg-{% if e.absence_set.count > 0 %}warning text-dark{% else %}success{% endif %}">
+            {{ e.absence_set.count }} abs.
+          </span>
+          {% endwith %}
+        </td>
+        <td>
+          <a href="{% url 'etudiant_update' e.pk %}" class="btn btn-sm btn-outline-secondary btn-action"><i class="bi bi-pencil"></i></a>
+          <a href="{% url 'rapport_etudiant' e.pk %}" class="btn btn-sm btn-outline-info btn-action" title="Rapport"><i class="bi bi-file-earmark-bar-graph"></i></a>
+          <a href="{% url 'etudiant_delete' e.pk %}" class="btn btn-sm btn-outline-danger btn-action"><i class="bi bi-trash"></i></a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-center text-muted py-4">Aucun étudiant</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

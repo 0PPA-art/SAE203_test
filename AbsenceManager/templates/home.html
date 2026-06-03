@@ -1,13 +1,60 @@
 {% extends 'base.html' %}
-
-{% block title %}Accueil{% endblock %}
-
+{% block titre %}Accueil{% endblock %}
 {% block content %}
-<div class="text-center mt-5">
-    <h1 class="display-4">Gestion des Absences</h1>
-    <p class="lead">SAÉ 2.03 - IUT Colmar Réseaux & Télécoms</p>
-    <a href="{% url 'liste_absences' %}" class="btn btn-primary btn-lg mt-3">
-        Accéder aux Absences
-    </a>
+<h4 class="mb-4">Tableau de bord</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card p-3 text-center">
+      <div class="fs-1 text-primary"><i class="bi bi-people-fill"></i></div>
+      <div class="fs-3 fw-bold">{{ nb_groupes }}</div>
+      <div class="text-muted small">Groupes</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 text-center">
+      <div class="fs-1 text-success"><i class="bi bi-person-circle"></i></div>
+      <div class="fs-3 fw-bold">{{ nb_etudiants }}</div>
+      <div class="text-muted small">Étudiants</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 text-center">
+      <div class="fs-1 text-warning"><i class="bi bi-book"></i></div>
+      <div class="fs-3 fw-bold">{{ nb_cours }}</div>
+      <div class="text-muted small">Cours</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 text-center">
+      <div class="fs-1 text-danger"><i class="bi bi-calendar-x"></i></div>
+      <div class="fs-3 fw-bold">{{ nb_absences }}</div>
+      <div class="text-muted small">Absences</div>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3">
+  <h6 class="mb-3">Absences récentes</h6>
+  <table class="table table-hover mb-0">
+    <thead><tr><th>Étudiant</th><th>Cours</th><th>Statut</th></tr></thead>
+    <tbody>
+      {% for a in absences_recentes %}
+      <tr>
+        <td>{{ a.etudiant }}</td>
+        <td>{{ a.cours.titre }}</td>
+        <td>
+          {% if a.justifie %}
+            <span class="badge bg-success">Justifiée</span>
+          {% else %}
+            <span class="badge bg-danger">Non justifiée</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="text-muted text-center">Aucune absence</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 {% endblock %}
